@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solco</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="icon" type="image/png" href="icons/icon-96.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0d0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Solco">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* VOICE everyday: un'app da collezionista, asciutta e calda, copertine al centro
+   IDEA la cassa di dischi: si sfoglia una busta alla volta, i divisori A–Z, la pila con le coste, il disco che esce e gira
+   PICTURE la cassa 3D: la busta davanti, le altre dietro che spuntano, quelle già sfogliate inclinate in avanti
+   COLOUR sempre notte, come una stanza buia con le copertine accese: fondo #0d0d0c, superfici #1a1a18, inchiostro avorio, accento vermiglio da etichetta
+   TYPE Instrument Sans per tutto, JetBrains Mono solo per numeri di catalogo, lettere dei divisori e misure
+   LAYOUT laptop: tab in alto, la cassa al centro a tutta larghezza; telefono: tutto in colonna, tab in basso */
+:root{color-scheme:dark;--bg:#0d0d0c;--card:#1a1a18;--card2:#252523;--ink:#f2f0ea;--mut:#9e9c94;--line:#2c2b28;--acc:#ff5a2b;--acc2:#3a1a0f;--f1:var(--acc);--f2:#b8c4cf;--f3:#dcb445;--f4:#55534d;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.85,.25,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);-webkit-tap-highlight-color:transparent;color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+img{max-width:100%;display:block}
+img.cv,.cf img,.lb img,.fan img{opacity:0;transition:opacity .35s ease}
+img.ok{opacity:1}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.55}
+a{color:inherit}
+:focus-visible,.fd:focus-visible,.lr:focus-visible,.cr:focus-visible,.cbtn:focus-visible,.art:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;letter-spacing:-.02em;text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:8px;box-shadow:0 0 0 1px #ffffff14}
+nav.tabs{margin-left:auto;display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+nav.tabs a{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;color:var(--mut);min-height:40px}
+nav.tabs a svg{width:20px;height:20px}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.scan svg{width:20px;height:20px}
+[hidden]{display:none!important}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:clamp(22px,2.6vw,28px)}
+.k{color:var(--acc);font-weight:600;font-size:14px;margin:0 0 10px}
+.sub{color:var(--mut);margin:6px 0 0;font-size:15px}
+.small{font-size:13px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(24px,4vw,56px)}
+.hero h1{font-size:clamp(34px,4.6vw,52px);text-wrap:balance}
+.hero .ar{font-size:clamp(19px,2vw,23px);margin:8px 0 22px;color:var(--mut);font-weight:500}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px 20px;margin:0 0 26px;padding:16px 0;border-block:1px solid var(--line)}
+.facts dt{font-size:13px;color:var(--mut)}.facts dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:hover{border-color:var(--ink)}.btn.pri:hover{filter:brightness(1.07)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.deck{position:relative;aspect-ratio:1.5/1;width:100%}
+.deck .sl{position:absolute;left:0;top:0;width:66.6%;z-index:2;box-shadow:0 1px 0 rgba(0,0,0,.08),12px 14px 0 -4px rgba(0,0,0,.1)}
+.deck .vw{position:absolute;left:1.5%;top:1.5%;width:63.6%;aspect-ratio:1;border-radius:50%;transform:translateX(50%)}
+.deck .vw::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,#fff0,#ffffff1f 9%,#fff0 20%,#fff0 50%,#ffffff14 59%,#fff0 70%);pointer-events:none}
+.vy{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#0000 0 31%,#0b0b0b 31.5% 33%,#0000 33.5%),radial-gradient(circle,#0000 0 88%,#0b0b0b 88.5% 90%,#0000 90.5%),repeating-radial-gradient(circle,#161616 0 1.5px,#202020 1.5px 2.6px);box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.vy .lb{position:absolute;inset:33%;border-radius:50%;overflow:hidden;background:var(--acc)}
+.vy .lb img{width:100%;height:100%;object-fit:cover}
+.vy .lb::after{content:"";position:absolute;left:50%;top:50%;width:9%;height:9%;margin:-4.5%;border-radius:50%;background:var(--bg)}
+@keyframes out{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.deck.in .vw{animation:out .8s cubic-bezier(.2,.7,.2,1) both}
+.deck.in .vy{animation:spin 1.8s linear .8s infinite}
+.cv{width:100%;aspect-ratio:1;object-fit:cover;background:var(--line);border-radius:4px}
+.ph{display:flex;flex-direction:column;justify-content:flex-end;padding:10%;background:hsl(var(--h) 38% 40%);color:#fff;overflow:hidden}
+.ph span{font-weight:700;font-size:clamp(13px,1.4vw,17px);line-height:1.1;overflow-wrap:anywhere}.ph small{opacity:.8;font-size:12px;margin-top:4px}
+.sec{padding-block:22px}
+.sh{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sh>div:first-child{flex:1 1 260px}
+.sh h2 small{color:var(--mut);font-weight:500;font-size:15px;margin-left:8px;letter-spacing:0}
+.nv{display:flex;gap:6px}
+.nv button,.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.nv button:hover,.ib:hover{border-color:var(--ink)}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(138px,15vw,172px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.row>*{scroll-snap-align:start}
+.row.ar{grid-auto-columns:clamp(104px,11vw,132px)}
+.rc{all:unset;cursor:pointer;display:block;position:relative;border-radius:4px}
+.rc b{display:block;margin-top:8px;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc span.a{display:block;color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc .cv{transition:transform .35s var(--ease),opacity .35s ease;box-shadow:0 10px 24px -14px #000}
+.rc:hover .cv{transform:translateY(-4px)}.rc:active .cv{transform:scale(.97);transition-duration:.12s}
+.rc:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.badge{position:absolute;left:8px;top:8px;z-index:1;background:var(--acc);color:#fff;font-weight:600;font-size:13px;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.art{all:unset;cursor:pointer;display:block;text-align:center}
+.art .cv{border-radius:50%}
+.art .ph{justify-content:center;align-items:center;padding:0}.art .ph span{font-size:28px}
+.art b{display:block;margin-top:8px;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.art span.a{color:var(--mut);font-size:13px}
+.folds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.fd{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}
+.fd:hover,.fd[aria-pressed=true]{border-color:var(--ink)}
+.fd.new{border-style:dashed;grid-template-columns:1fr;min-height:108px}
+.fan{position:relative;height:72px}
+.fan>*{position:absolute;width:64px;top:4px;box-shadow:2px 2px 0 rgba(0,0,0,.12)}
+.fan>:nth-child(1){left:0;transform:rotate(-8deg)}.fan>:nth-child(2){left:16px;transform:rotate(-1deg)}.fan>:nth-child(3){left:32px;transform:rotate(7deg)}
+.fd b{font-size:19px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd span{color:var(--mut);font-size:14px}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.search{flex:1 1 240px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 18px;font-size:16px}
+select,.in{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;font-size:16px}
+.in{border-radius:12px}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;font-size:16px;line-height:1.5;resize:vertical}
+.chips{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:2px}
+.chips.wr{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:500;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center}
+.chip small{color:var(--mut);margin-left:5px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip[aria-pressed=true] small{color:inherit;opacity:.7}
+span.chip{min-height:32px;font-size:14px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex:none}
+.seg button{border:0;background:none;min-height:38px;padding:0 15px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px}
+.list{display:grid;border-top:1px solid var(--line)}
+.lr{all:unset;cursor:pointer;width:100%;display:grid;grid-template-columns:56px minmax(0,1fr) 60px 110px 90px;gap:16px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+.lr:hover{background:var(--card)}
+.lr b,.cr b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .m,.cr .m{display:block;color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:48px 0;color:var(--mut);text-align:center}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding-block:clamp(24px,4vw,48px) 12px}
+.ch h1,.st h1{font-size:clamp(34px,4.6vw,52px)}
+.prog{display:flex;gap:22px;flex-wrap:wrap}
+.prog div{text-align:right}.prog b{display:block;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}.prog span{color:var(--mut);font-size:14px;white-space:nowrap}
+.cg{padding-top:26px}
+.cr{all:unset;cursor:pointer;width:100%;display:grid;grid-template-columns:56px 48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 6px;border-top:1px solid var(--line)}
+.cr:hover{background:var(--card)}
+.yr{font:500 14px var(--mono);color:var(--mut)}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.p-lib{background:var(--acc);color:#fff}.p-vin{border:1px solid var(--ink)}.p-buy{color:var(--mut);border:1px solid var(--line)}
+/* La cassa */
+.cx-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end;padding-block:clamp(20px,3vw,40px) 8px}
+.cx-top h1{font-size:clamp(34px,4.6vw,52px)}
+.cx-act{display:flex;gap:10px;align-items:center}
+.cx-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stage{position:relative;height:clamp(400px,60vh,620px);perspective:1100px;perspective-origin:50% 26%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;cursor:grab;margin-top:8px;background:radial-gradient(60% 45% at 50% 88%,#ffffff0d,#0000 70%)}
+.stage[data-mode=pila]{touch-action:none;height:clamp(460px,72vh,780px);perspective:1500px;perspective-origin:50% 50%;background:none}
+.stage[data-mode=flow]{perspective-origin:50% 50%}
+.stage:active{cursor:grabbing}
+.stage:focus-visible{box-shadow:inset 0 0 0 2px var(--acc);border-radius:12px}
+.stage img{-webkit-user-drag:none;pointer-events:none}
+.ci{position:absolute;left:50%;top:50%;transform-origin:50% 100%;will-change:transform;transform-style:preserve-3d}
+.cf{position:absolute;inset:0;background:var(--c,var(--card));border-radius:2px;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 22px 34px -18px #000}
+.cf .cv{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:transparent}
+.cf .sh{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.cf::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,#ffffff14,#fff0 38%);pointer-events:none}
+.dv .cf{display:grid;place-content:center;text-align:center;background:linear-gradient(165deg,color-mix(in srgb,var(--card) 92%,var(--acc)),color-mix(in srgb,var(--card) 84%,var(--ink)));border:1px solid var(--line)}
+.dv .cf b{font-size:clamp(72px,14vw,140px);line-height:1;font-weight:600;letter-spacing:-.04em}
+.dv .cf span{color:var(--mut);margin-top:6px}
+.dv .tab{position:absolute;top:-23px;height:24px;min-width:34px;padding:0 9px;background:color-mix(in srgb,var(--card) 92%,var(--acc));border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;font:500 13px/23px var(--mono);font-style:normal;text-align:center}
+.stage[data-mode=flow] .ci,.stage[data-mode=pila] .ci{transform-origin:50% 50%}
+.sp{display:none;position:absolute;left:0;right:0;top:100%;height:var(--sph,12px);transform-origin:50% 0;transform:rotateX(-90deg);background:var(--c);color:var(--sc);align-items:center;gap:8px;padding:0 8px;font-size:calc(var(--sph,12px) * .62);font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -1px 0 rgba(0,0,0,.35)}
+.sp::after{content:"";position:absolute;inset:0;background:#000;opacity:.28}
+.stage[data-mode=pila] .sp{display:flex}
+.sp span{overflow:hidden;text-overflow:ellipsis;flex:1}
+.sp small{font:500 .9em var(--mono);opacity:.8}
+.cx-shadow{position:absolute;left:50%;bottom:6%;width:min(70%,520px);height:40px;transform:translateX(-50%);background:radial-gradient(closest-side,#000c,#0000);pointer-events:none}
+.stage[data-mode=pila] .cx-shadow{display:none}
+.cx-cap{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center;text-align:center;padding-block:14px 2px}
+.cx-cap .ct{min-height:64px;display:grid;align-content:center}
+.cx-cap .ct>*{animation:capin .28s var(--ease)}
+@keyframes capin{from{opacity:.25;transform:translateY(5px)}}
+.cx-cap .ct button{all:unset;cursor:pointer;border-radius:6px}
+.cx-cap .ct b{display:block;font-size:clamp(18px,2vw,22px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-cap .ct .m{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-cap .ct .nn{display:block;font:500 12px var(--mono);color:var(--mut);margin-top:2px}
+.az{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding-block:6px 20px;touch-action:none;user-select:none;-webkit-user-select:none}
+.az button{min-width:30px;min-height:36px;border:0;background:none;font:500 14px var(--mono);border-radius:8px;padding:0 4px}
+.az button:disabled{opacity:.3}
+.az button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.az button{transition:background .2s,color .2s}
+.seg.md button{display:inline-flex;align-items:center;gap:6px}.seg.md svg{width:18px;height:18px;flex:none}
+#imm-x{display:none}
+body.imm{overflow:hidden}
+body.imm header.top,body.imm nav.tabs,body.imm .cx-top,body.imm .player,body.imm #cx-hint{display:none!important}
+body.imm .stage{position:fixed;inset:0;height:auto;margin:0;z-index:40;background:var(--bg)}
+body.imm .cx-foot{position:fixed;left:0;right:0;bottom:0;z-index:41;padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(#0000,var(--bg) 38%)}
+body.imm #imm-x{display:grid;position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));z-index:42;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hint{font-size:13px;color:var(--mut);text-align:center;margin:0}
+/* Numeri */
+.circles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;padding-block:8px 18px}
+.circ{aspect-ratio:1;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-content:center;text-align:center;padding:12px;max-width:210px;width:100%;justify-self:center}
+.circ b{font-size:clamp(28px,3.4vw,40px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.circ span{font-size:14px;color:var(--mut);margin-top:6px}.circ em{font-style:normal;color:var(--acc);font-size:13px;font-weight:600}
+.circ.val{background:var(--ink);color:var(--bg);border-color:var(--ink)}.circ.val span{color:inherit;opacity:.7}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pnl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.pnl.w{grid-column:1/-1}
+.pnl h3{font-size:19px;margin-bottom:4px}.pnl p.sub{margin:0 0 16px}
+.cols{display:flex;gap:clamp(4px,1vw,12px);align-items:flex-end;height:250px;padding-top:8px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.col .v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.stk{width:100%;max-width:56px;display:flex;flex-direction:column-reverse;border-radius:3px 3px 0 0;overflow:hidden}
+.stk i{display:block}
+.col .l{font:500 13px var(--mono);color:var(--mut);margin-top:6px;border-top:1px solid var(--line);width:100%;text-align:center;padding-top:6px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin-top:14px}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.bars{display:grid;gap:9px}
+.br{display:grid;grid-template-columns:minmax(90px,38%) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.br .bk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{height:12px;display:flex;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:2px;overflow:hidden}
+.bt i{display:block;height:100%;background:var(--ink)}
+.bt i.a{background:var(--acc)}
+.br .bv{font-weight:600;font-variant-numeric:tabular-nums;min-width:2.5em;text-align:right;white-space:nowrap}
+button.br{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(90px,38%) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+/* Schede */
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(960px,94vw);max-height:90vh;border-radius:22px;box-shadow:0 0 0 1px var(--line),0 40px 90px -20px #000;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+dialog[open]{animation:shin .42s var(--ease)}
+dialog[open]::backdrop{animation:fade .3s ease}
+dialog.out{animation:shout .24s cubic-bezier(.4,0,1,1) forwards}
+dialog.out::backdrop{animation:fade .24s ease reverse forwards}
+@keyframes shin{from{opacity:0;transform:translateY(28px) scale(.97)}}
+@keyframes shout{to{opacity:0;transform:translateY(28px) scale(.97)}}
+@keyframes fade{from{opacity:0}}
+.sheet.fwd{animation:fwd .34s var(--ease)}.sheet.bwd{animation:bwd .34s var(--ease)}
+@keyframes fwd{from{opacity:0;transform:translateX(36px)}}
+@keyframes bwd{from{opacity:0;transform:translateX(-36px)}}
+.alink{all:unset;cursor:pointer;color:var(--mut);border-radius:6px}.alink:hover{color:var(--ink)}
+.view.in{animation:vin .36s var(--ease)}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+.sheet{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);padding:clamp(20px,3vw,36px)}
+.sheet.one{grid-template-columns:minmax(0,1fr)}
+.sheet .dk{position:sticky;top:0;align-self:start}
+.sheet h2{font-size:clamp(26px,3vw,36px);text-wrap:balance;padding-right:48px}
+.sheet .ar{font-size:19px;color:var(--mut);margin:6px 0 14px;font-weight:500}
+.x{position:absolute;right:14px;top:14px;z-index:5}
+.back{margin-bottom:14px}
+.why{font-size:17px;line-height:1.55;margin:0 0 20px;padding-left:14px;border-left:3px solid var(--acc)}
+.story{font-size:17px;line-height:1.6;white-space:pre-line;margin:0 0 6px}
+.tl{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+.tl li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);align-items:center}
+.tl .p{font:500 13px var(--mono);color:var(--mut)}
+.tl li.on{background:var(--acc2)}
+.tl li.on .p{color:var(--acc)}
+.cbtn{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--acc);white-space:nowrap}
+.cbtn:hover{text-decoration:underline}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.links a{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:500;font-size:15px;background:var(--card)}
+.links a:hover{border-color:var(--ink)}
+h4{font-size:15px;margin:20px 0 6px}
+h4 small{color:var(--mut);font-weight:500;margin-left:6px}
+.vids{display:grid;gap:6px;margin:8px 0 18px}
+.vid{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none}
+.vid:hover{border-color:var(--ink)}
+.vid .vp{width:40px;height:40px;border-radius:50%;background:#e0301e;color:#fff;display:grid;place-items:center}
+.vid b{display:block;font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid .m{font:500 12.5px var(--mono);color:var(--mut)}
+.files{display:grid;gap:8px;margin:8px 0 18px}
+.fl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.fl .m{font:500 13px var(--mono);color:var(--mut);overflow-wrap:anywhere}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center}
+.grade{display:flex;gap:3px;margin-top:4px}.grade i{flex:1;height:6px;border-radius:2px;background:var(--line)}.grade i.on{background:var(--acc)}
+.addl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.addl select{flex:1 1 200px}
+.inl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.inl button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--acc2);color:var(--acc)}
+.tabs-s{margin:4px 0 16px}
+.ok{color:var(--acc);font-weight:600;font-size:14px}
+.rm{position:absolute;right:6px;top:6px;z-index:2;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center}
+.cell{position:relative}
+.setg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 16px;margin:16px 0}
+.setg .cbtn{display:inline-block;margin-top:6px}
+.range{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+.range input{flex:1 1 200px;accent-color:var(--acc);height:28px}
+.drop{display:grid;place-items:center;gap:6px;border:2px dashed var(--line);border-radius:16px;padding:34px 16px;text-align:center;cursor:pointer;background:var(--card);margin-top:16px}
+.drop:hover,.drop:focus-within{border-color:var(--acc)}
+.drop b{font-size:18px}
+.scp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin:18px 0 8px}
+.scp img{width:110px;border-radius:8px;max-height:140px;object-fit:cover}
+.scp .got{font-size:18px;font-weight:600;line-height:1.3}
+.player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;width:min(640px,calc(100% - 24px));background:#151515;color:#f0eee8;border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;gap:12px;align-items:center;box-shadow:0 18px 40px -16px rgba(0,0,0,.6)}
+.player[hidden]{display:none}
+.player .mini{width:48px;height:48px;position:relative}
+.player .vy{animation:spin 1.8s linear infinite;animation-play-state:paused}
+.player.on .vy{animation-play-state:running}
+.player b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player .m{font:500 12.5px var(--mono);color:#a4a29a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player input{width:100%;accent-color:#ff6b3d;height:16px;margin:2px 0 0}
+.player .ib{background:#262624;border-color:#333;color:#f0eee8}
+.load{padding:80px 16px;text-align:center;color:var(--mut)}
+@media(max-width:760px){
+header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+.scan{margin-left:auto}.scan span{display:none}.scan{padding:0 12px}
+.nv{display:none}
+.folds{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fd{grid-template-columns:minmax(0,1fr);padding:14px;gap:10px}
+.fan{height:66px}.fan>*{width:58px}
+.fd b{font-size:17px}
+.circles{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.circ{padding:6px}.circ b{font-size:22px}.circ span,.circ em{font-size:13px;line-height:1.2}
+nav.tabs{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;border-radius:999px;justify-content:space-around;padding:5px;background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 14px 34px -12px #000;z-index:25}
+nav.tabs a{flex-direction:column;gap:1px;font-size:11.5px;padding:6px 4px;flex:1;justify-content:center;min-height:50px;transition:background .25s,color .25s}
+nav.tabs a[aria-current=page]{background:var(--card2);color:var(--acc)}
+.player{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}
+dialog[open]{animation-name:shinm}
+dialog.out{animation-name:shoutm}
+@keyframes shinm{from{transform:translateY(100%)}}
+@keyframes shoutm{to{transform:translateY(100%)}}
+.sheet{padding-top:64px}
+.sheet .back{position:absolute;left:14px;top:14px;z-index:5;min-height:44px;margin:0;padding:0 16px 0 12px}
+.sheet::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+.cx-top{padding-block:12px 2px;gap:10px 12px}.cx-top h1{font-size:30px}#cx-sub,#cx-hint{display:none}
+.cx-tools{flex-wrap:nowrap;gap:8px}.cx-tools .search{flex:1 1 auto;padding:0 14px}.cx-tools select{padding:0 10px}
+.seg.md button{padding:0 9px}.seg.md button span{display:none}
+.stage{height:clamp(320px,calc(100svh - 392px),560px)}
+.stage[data-mode=pila]{height:clamp(360px,calc(100svh - 392px),640px)}
+.cx-tools select{flex:0 0 auto;max-width:120px}
+.cx-cap{padding-block:8px 0}
+.az{flex-wrap:nowrap;gap:0;padding-block:4px 12px}.az button{flex:1 1 0;min-width:0;padding:0;min-height:34px;font-size:12px;border-radius:6px}
+.hero{grid-template-columns:minmax(0,1fr);gap:18px}
+.deck{max-width:520px}
+.sheet{grid-template-columns:minmax(0,1fr)}
+.sheet .dk{position:static;max-width:420px}
+dialog{width:100%;max-width:100%;max-height:94vh;margin:auto 0 0;border-radius:18px 18px 0 0}
+.panels{grid-template-columns:minmax(0,1fr)}
+.lr{grid-template-columns:48px minmax(0,1fr) 46px}.lr .h{display:none}
+.cr{grid-template-columns:48px minmax(0,1fr) auto}.cr .yr{display:none}
+.ch{grid-template-columns:minmax(0,1fr)}.cx-top{align-items:center}.cx-top .btn{padding:0 16px}.prog div{text-align:left}
+.grid,.setg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px 14px}
+.seg button{padding:0 11px}
+
+}
+@media(prefers-reduced-motion:reduce){.deck.in .vw,.deck.in .vy,.player .vy,dialog[open],dialog.out,dialog::backdrop,.sheet.fwd,.sheet.bwd,.view.in,.cx-cap .ct>*{animation:none!important}.rc .cv,img.cv,.cf img{transition:none}}
+/* Solco aperto dalla Home come app a tutto schermo: niente barre del browser, titolo grande */
+body.app{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body.app input,body.app textarea,body.app .story{-webkit-user-select:text;user-select:text}
+body.app img,body.app a{-webkit-touch-callout:none}
+body.app::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--st);z-index:45;pointer-events:none;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+@media(max-width:760px){
+body.app header.top{position:relative;background:none;border:0;padding-top:var(--st)}
+body.app .bar{height:auto;padding-block:16px 0}
+body.app .brand{font-size:32px;gap:12px;letter-spacing:-.035em}
+body.app .brand img{width:38px;height:38px;border-radius:11px}
+body.app:not([data-v=scaffale]) .bar{height:0;padding:0}
+body.app:not([data-v=scaffale]) .brand{display:none}
+body.app .stage{height:clamp(320px,calc(100svh - 332px - var(--st) - var(--sb)),600px)}
+body.app .stage[data-mode=pila]{height:clamp(360px,calc(100svh - 332px - var(--st) - var(--sb)),680px)}
+body.app dialog{max-height:calc(100svh - var(--st) - 10px)}
+body.app .sheet{padding-bottom:calc(28px + var(--sb))}
+}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+</style>
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1080x2340.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/750x1334.png">
+<script src="local.js"></script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'))</script>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+ <a class="brand" href="#scaffale"><img src="icons/icon-96.png" alt="" width="30" height="30">Solco</a>
+ <nav class="tabs" aria-label="Sezioni">
+  <a href="#scaffale" data-tab="scaffale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16M9 4v16M14.5 4.5l5 15M3 20h18"/></svg>Scaffale</a>
+  <a href="#cassa" data-tab="cassa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10h18v10H3zM6 10V5h3v5M10.5 10V4h3v6M15 10V6.5h3V10"/></svg>Cassa</a>
+  <a href="#canone" data-tab="canone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v3M20.5 12h-3"/></svg>Canone</a>
+  <a href="#numeri" data-tab="numeri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Numeri</a>
+ </nav>
+ <button class="btn scan" id="scan-btn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><circle cx="12" cy="12" r="4"/></svg><span>Riconosci</span></button>
+</div></header>
+<main id="v-scaffale" class="view"><p class="load" id="loading">Apro lo scaffale…</p></main>
+<main id="v-cassa" class="view" hidden></main>
+<main id="v-canone" class="view" hidden></main>
+<main id="v-numeri" class="view" hidden></main>
+<dialog id="sheet" aria-label="Dettaglio"></dialog>
+<div class="player" id="player" hidden>
+ <div class="mini"><div class="vy"><div class="lb" id="pl-lb"></div></div></div>
+ <div><b id="pl-t"></b><div class="m" id="pl-m"></div><input type="range" id="pl-r" min="0" max="1000" value="0" aria-label="Posizione"></div>
+ <button class="ib" id="pl-pp" aria-label="Pausa"></button>
+ <button class="ib" id="pl-x" aria-label="Chiudi il lettore"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+</div>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IT = new Intl.Collator('it', {sensitivity: 'base', numeric: true});
+const today = new Date();
+const Y = today.getFullYear();
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+// Le copertine compaiono con una dissolvenza quando sono pronte
+document.addEventListener('load', e => {if (e.target.tagName === 'IMG') e.target.classList.add('ok')}, true);
+// Dalla Home dell'iPhone (o con ?app per provarla) Solco si comporta da app a tutto schermo
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /[?&]app\b/.test(location.search)) document.body.classList.add('app');
+const store = {get(k, d) {try {return JSON.parse(localStorage.getItem('solco.' + k)) ?? d} catch {return d}}, set(k, v) {try {localStorage.setItem('solco.' + k, JSON.stringify(v))} catch {}}};
+const st = {folder: 'Tutte', sort: store.get('sort', 'add'), view: store.get('view', 'grid'), q: '', genre: 'Tutti', cstat: 'tutti', cq: '', xq: '', xf: 'Tutte', mood: store.get('mood', 'tutti'), mn: store.get('mn', 3), set: []};
+let D = [], C = [], W = [], A = [], AT = {}, byD = new Map(), byC = new Map(), byW = new Map(), byA = new Map(), stack = [], sheetTab = 'album';
+// Dati che vivono nel database dell'artifact (solo con un account Claude)
+let DB = null, SM = null, own = false, LS = [], NT = {}, SR = {}, VAL = null, smImages = false;
+const PLAY = '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M5 3l10 6-10 6z"/></svg>';
+const PAUSE = '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/></svg>';
+const XI = '<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+const AR = d => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="${d < 0 ? 'M11 3L5 9l6 6' : 'M7 3l6 6-6 6'}"/></svg>`;
+const GR = ['M', 'NM', 'VG+', 'VG', 'G+', 'G', 'F', 'P'];
+const ab = s => {const m = /\(([^)]+)\)/.exec(s || ''); return m ? m[1].replace('NM or M-', 'NM') : (s || '')};
+const fname = f => f === 'Uncategorized' ? 'Senza cartella' : f;
+const fcat = f => /\bCD\b/.test(f) ? 'CD' : /Cass/.test(f) ? 'Cassetta' : /7"/.test(f) ? '7" singolo' : /10"/.test(f) ? '10"' : /12"/.test(f) && /45 RPM|Maxi|Single|EP/.test(f) ? '12" maxi' : 'LP';
+const lab = d => (d.etichetta || '').split(/\s*[\/,]\s*/)[0];
+const hue = s => {let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h};
+const dmy = (t, o = {day: 'numeric', month: 'short', year: 'numeric'}) => new Date(t).toLocaleDateString('it-IT', o);
+
+// --- Copertine: file a sé (covers/…) o riquadri di un atlante ("@c0:12"), ritagliati nel browser ---
+const atl = {}, tiles = new Map();
+function tile(ref) {
+  if (tiles.has(ref)) return tiles.get(ref);
+  const m = /^@(\w+):(\d+)$/.exec(ref), meta = m && AT[m[1]];
+  if (!meta) return Promise.reject(new Error('atlante'));
+  const i = +m[2];
+  atl[m[1]] ??= new Promise((ok, ko) => {const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = meta.src});
+  const p = atl[m[1]].then(im => {const t = im.naturalWidth / meta.n, c = document.createElement('canvas'); c.width = c.height = t;
+    c.getContext('2d').drawImage(im, (i % meta.n) * t, Math.floor(i / meta.n) * t, t, t, 0, 0, t, t);
+    return new Promise(ok => c.toBlob(b => ok(b ? URL.createObjectURL(b) : ''), 'image/jpeg', .9))});
+  tiles.set(ref, p);
+  return p;
+}
+const hyd = root => root.querySelectorAll('img[data-at]:not([src])').forEach(im => tile(im.dataset.at).then(u => {if (u) im.src = u}).catch(() => {}));
+new MutationObserver(ms => {for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) {if (n.matches('img[data-at]')) hyd(n.parentNode); else hyd(n)}}).observe(document.body, {childList: true, subtree: true});
+const im = (src, cls = '') => src.startsWith('@') ? `<img class="${cls}" data-at="${esc(src)}" alt="" draggable="false">` : `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false">`;
+const cov = (src, a, t, col) => src ? (col ? im(src, 'cv').replace('<img ', `<img style="background:${esc(col)}" `) : im(src, 'cv')) : `<div class="cv ph" style="--h:${hue(a + t)}"><span>${esc(t)}</span><small>${esc(a)}</small></div>`;
+const deck = (src, a, t) => `<div class="sl">${cov(src, a, t)}</div><div class="vw"><div class="vy"><div class="lb">${src ? im(src) : ''}</div></div></div>`;
+const card = (d, badge) => `<button class="rc" data-d="${esc(d.id)}">${badge ? `<span class="badge">${esc(badge)}</span>` : ''}${cov(d.cover, d.artista, d.titolo, d.col)}<b>${esc(d.titolo)}</b><span class="a">${esc(d.artista)}</span></button>`;
+const wcard = (w, badge) => `<button class="rc" data-w="${esc(w.id)}">${badge ? `<span class="badge">${esc(badge)}</span>` : ''}${cov(w.cover, w.artista, w.titolo)}<b>${esc(w.titolo)}</b><span class="a">${esc(w.artista)}</span></button>`;
+const ccard = r => `<button class="rc" data-c="${esc(r.id)}">${cov(r.cover, r.artista, r.titolo)}<b>${esc(r.titolo)}</b><span class="a">${esc(r.artista)}</span></button>`;
+const cs = r => r.stato === 'in_libreria' ? 'lib' : r.vinile.length ? 'vin' : 'buy';
+const CSL = {lib: 'In libreria', vin: 'Sul tuo vinile', buy: 'Da comprare'};
+const pill = r => `<span class="pill p-${cs(r)}">${CSL[cs(r)]}</span>`;
+const rowSec = (id, title, sub, items, cls = '') => items.length ? `<section class="wrap sec"><div class="sh"><div><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</div><div class="nv"><button data-sc="${id}" data-dir="-1" aria-label="Indietro">${AR(-1)}</button><button data-sc="${id}" data-dir="1" aria-label="Avanti">${AR(1)}</button></div></div><div class="row ${cls}" id="${id}" tabindex="0">${items.join('')}</div></section>` : '';
+const pickOf = n => {let h = 0; for (const c of `${Y}-${today.getMonth()}-${today.getDate()}`) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h % n};
+const listen = d => {const q = encodeURIComponent(`${/^various/i.test(d.artista) ? '' : d.artista + ' '}${d.titolo}`);
+  return [...(d.deezer ? [['Deezer', d.deezer]] : []), ['Spotify', `https://open.spotify.com/search/${q}`], ['Apple Music', `https://music.apple.com/it/search?term=${q}`], ['YouTube', `https://www.youtube.com/results?search_query=${q}`]]};
+const links = L => `<div class="links">${L.map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join('')}</div>`;
+const dur = s => s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '';
+const hm = s => {const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') + ' min' : ''}`};
+const tsec = t => {const p = String(t || '').split(':').map(Number); return p.some(isNaN) || p.length < 2 ? 0 : p.reduce((a, b) => a * 60 + b, 0)};
+const FALLBACK = {LP: 2400, CD: 3000, Cassetta: 2700, '7" singolo': 480, '10"': 1500, '12" maxi': 840};
+const dsec = d => d.tracce.reduce((a, t) => a + tsec(t.d), 0) || FALLBACK[fcat(d.formato)];
+const lum = hex => {const n = parseInt((hex || '#777777').slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255};
+const skey = d => (d.artista || '').replace(/^the\s+/i, '');
+const ini = d => {const c = skey(d).normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : '#'};
+const nrm = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s*[\(\[].*?[\)\]]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\bthe\b/g, '').trim();
+const tsim = (a, b) => {a = new Set(nrm(a).split(' ').filter(Boolean)); b = new Set(nrm(b).split(' ').filter(Boolean)); if (!a.size || !b.size) return 0; let n = 0; a.forEach(x => b.has(x) && n++); return 2 * n / (a.size + b.size)};
+const catn = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const shuffle = a => {for (let i = a.length - 1; i > 0; i--) {const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]} return a};
+
+// Umori: dedotti da generi e stili Discogs
+const MOODS = {
+  tutti: {n: 'Qualsiasi', re: /./},
+  morbido: {n: 'Morbido', re: /ballad|chanson|easy listening|bossa|folk|soft rock|vocal|lounge|smooth|acoustic|cool jazz|light music|melodic|canzone|romantic|swing|crooner|schlager|ambient/i},
+  notturno: {n: 'Notturno', re: /blues|downtempo|trip hop|dark|new wave|synth-pop|art rock|post-punk|modal|contemporary jazz|neo-classical|minimal|krautrock|experimental|goth|soundtrack|score/i},
+  solare: {n: 'Solare', re: /disco|italo|funk|^pop$|pop rock|reggae|latin|samba|ska|calypso|euro|boogie|rock & roll|twist|beat|afrobeat|highlife|cha-cha|house|soul|rhythm & blues|dance/i},
+  intenso: {n: 'Intenso', re: /hard rock|punk|prog|psychedelic|heavy|hip hop|gangsta|electro|techno|krautrock|fusion|garage|metal|industrial|hardcore|breaks|classic rock|^rock$/i},
+};
+const moodOf = (d, k) => k === 'tutti' || [...d.stili, ...d.generi].some(s => MOODS[k].re.test(s));
+
+function anniversaries() {
+  const out = [];
+  for (const d of D) {
+    if (!d.anno) continue;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d.uscita || '');
+    if (m && +m[2] > 0 && +m[3] > 0) {
+      const ann = new Date(Y, +m[2] - 1, +m[3]);
+      const diff = Math.round((ann - new Date(Y, today.getMonth(), today.getDate())) / 864e5);
+      if (diff >= -3 && diff <= 10) {out.push({d, lab: `${Y - +m[1]} anni ${diff === 0 ? 'oggi' : 'il ' + ann.toLocaleDateString('it-IT', {day: 'numeric', month: 'short'})}`, w: 1000 + Y - +m[1]}); continue}
+    }
+    if ((Y - d.anno) % 10 === 0) out.push({d, lab: `${Y - d.anno} anni`, w: Y - d.anno});
+  }
+  return out.sort((a, b) => b.w - a.w).slice(0, 30);
+}
+const discsOf = aid => D.filter(d => (d.artisti || []).includes(aid));
+
+// ================= SCAFFALE =================
+function renderShelf(pick) {
+  const withCov = D.filter(d => d.cover);
+  const d = pick ?? withCov[pickOf(withCov.length)] ?? D[0];
+  const folders = Object.entries(D.reduce((o, d) => (o[d.cartella] = (o[d.cartella] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]);
+  const recent = [...D].sort((a, b) => b.aggiunto.localeCompare(a.aggiunto)).slice(0, 24);
+  const withCanon = D.filter(d => d.canone.length);
+  const ann = anniversaries();
+  const arts = A.map(a => ({...a, n: discsOf(a.id).length})).filter(a => a.n > 1).sort((a, b) => b.n - a.n || IT.compare(a.nome, b.nome));
+  const tags = Object.entries(D.flatMap(d => [...new Set([...d.generi, ...d.stili])]).reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]).slice(0, 28);
+  const wants = [...W].sort((a, b) => (b.aggiunto || '').localeCompare(a.aggiunto || ''));
+  $('#v-scaffale').innerHTML = `
+  <section class="hero wrap">
+    <div class="deck in" id="hero-deck">${deck(d.cover, d.artista, d.titolo)}</div>
+    <div><p class="k">Disco del giorno, ${esc(today.toLocaleDateString('it-IT', {day: 'numeric', month: 'long'}))}</p>
+      <h1>${esc(d.titolo)}</h1><p class="ar">${esc(d.artista)}</p>
+      <dl class="facts"><div><dt>Anno</dt><dd>${esc(d.anno || '—')}</dd></div><div><dt>Etichetta</dt><dd>${esc(lab(d) || '—')}</dd></div><div><dt>Formato</dt><dd>${esc(fcat(d.formato))}</dd></div><div><dt>Cartella</dt><dd>${esc(fname(d.cartella))}</dd></div></dl>
+      <div class="btns"><button class="btn pri" data-d="${esc(d.id)}">Apri il disco</button><button class="btn" id="reroll">Pesca un altro</button><a class="btn" href="#cassa">Sfoglia la cassa</a></div></div>
+  </section>
+  <section class="wrap sec"><div class="sh"><div><h2>Cartelle</h2><p class="sub">${D.length} dischi in ${folders.length} cartelle. Tocca una cartella per filtrare lo scaffale.</p></div></div>
+    <div class="folds">${folders.map(([f, n]) => `<button class="fd" data-folder="${esc(f)}" aria-pressed="${st.folder === f}"><span class="fan">${D.filter(x => x.cartella === f && x.cover).slice(0, 3).map(x => cov(x.cover, x.artista, x.titolo)).join('')}</span><span><b>${esc(fname(f))}</b><span>${n} dischi</span></span></button>`).join('')}</div></section>
+  <div id="sec-liste"></div>
+  ${rowSec('r-want', `Desideri<small>${W.length}</small>`, 'Dalla tua wantlist Discogs. Tocca un disco per cercarlo in vendita o ascoltarlo.', wants.map(w => wcard(w, w.anno ? String(w.anno) : '')))}
+  ${rowSec('r-art', 'Artisti', 'Chi torna più spesso nella collezione.', arts.map(a => `<button class="art" data-a="${a.id}">${a.foto ? im(a.foto, 'cv') : `<div class="cv ph" style="--h:${hue(a.nome)}"><span>${esc(a.nome.charAt(0))}</span></div>`}<b>${esc(a.nome)}</b><span class="a">${a.n} dischi</span></button>`), 'ar')}
+  ${rowSec('r-ann', `Compiono gli anni nel ${Y}`, 'Anniversari di uscita: tondi, o che cadono in questi giorni.', ann.map(a => card(a.d, a.lab)))}
+  ${rowSec('r-new', 'Aggiunti di recente', '', recent.map(x => card(x, new Date(x.aggiunto + 'T12:00').toLocaleDateString('it-IT', {day: 'numeric', month: 'short', year: '2-digit'}))))}
+  ${rowSec('r-can', 'Brani del canone sui tuoi dischi', `${withCanon.length} dischi contengono brani della Reference Library: da digitalizzare.`, withCanon.map(x => card(x, x.canone.length + (x.canone.length > 1 ? ' brani' : ' brano'))))}
+  <section class="wrap sec"><div class="sh"><div><h2>Generi e stili</h2><p class="sub">Tocca per filtrare tutti i dischi.</p></div></div>
+    <div class="chips wr">${tags.map(([k, n]) => `<button class="chip" data-tag="${esc(k)}">${esc(k)}<small>${n}</small></button>`).join('')}</div></section>
+  <section class="wrap sec" id="tutti"><div class="sh"><div><h2>Tutti i dischi</h2><p class="sub" id="gcount"></p></div></div>
+    <div class="tb"><input class="search" id="q" type="search" placeholder="Cerca artista, titolo, etichetta, stile o catalogo" value="${esc(st.q)}" aria-label="Cerca nello scaffale">
+      <select id="sort" aria-label="Ordina"><option value="add">Aggiunti di recente</option><option value="art">Artista A–Z</option><option value="tit">Titolo A–Z</option><option value="old">Anno, dal più vecchio</option><option value="new">Anno, dal più recente</option></select>
+      <div class="chips" role="group" aria-label="Vista"><button class="chip" data-view="grid">Griglia</button><button class="chip" data-view="list">Elenco</button></div></div>
+    <div class="chips" id="fchips" style="margin-bottom:18px"></div>
+    <div id="grid"></div></section>`;
+  $('#sort').value = st.sort;
+  renderGrid();
+  renderLists();
+}
+
+function renderLists() {
+  const box = $('#sec-liste');
+  if (!box) return;
+  if (!LS.length && !(own && DB)) {box.innerHTML = ''; return}
+  const fanOf = l => (l.dischi || []).map(id => byD.get(id)).filter(Boolean).slice(0, 3).map(x => cov(x.cover, x.artista, x.titolo)).join('');
+  box.innerHTML = `<section class="wrap sec"><div class="sh"><div><h2>Liste</h2><p class="sub">${own ? 'Raccolte tue, salvate su questo dispositivo.' : 'Raccolte curate dal proprietario della collezione.'}</p></div></div>
+    <div class="folds">${LS.map(l => `<button class="fd" data-l="${esc(l.id)}"><span class="fan">${fanOf(l)}</span><span><b>${esc(l.nome)}</b><span>${(l.dischi || []).length} dischi</span></span></button>`).join('')}
+    ${own && DB ? '<button class="fd new" id="nl-open"><span><b>+ Nuova lista</b><span>Crea una raccolta da tenere a portata di mano.</span></span></button>' : ''}</div></section>`;
+}
+
+function renderGrid() {
+  const q = st.q.trim().toLowerCase();
+  let L = D.filter(d => (st.folder === 'Tutte' || d.cartella === st.folder) && (!q || `${d.artista} ${d.titolo} ${d.etichetta} ${d.cat} ${d.stili.join(' ')} ${d.generi.join(' ')}`.toLowerCase().includes(q)));
+  const s = {add: (a, b) => b.aggiunto.localeCompare(a.aggiunto), art: (a, b) => IT.compare(a.artista, b.artista) || (a.anno - b.anno), tit: (a, b) => IT.compare(a.titolo, b.titolo), old: (a, b) => (a.anno || 9999) - (b.anno || 9999), new: (a, b) => b.anno - a.anno}[st.sort];
+  L.sort(s);
+  const fs = ['Tutte', ...new Set(D.map(d => d.cartella))];
+  $('#fchips').innerHTML = fs.map(f => `<button class="chip" data-folder="${esc(f)}" aria-pressed="${st.folder === f}">${esc(fname(f))}<small>${f === 'Tutte' ? D.length : D.filter(d => d.cartella === f).length}</small></button>`).join('');
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === st.view));
+  document.querySelectorAll('.fd[data-folder]').forEach(b => b.setAttribute('aria-pressed', b.dataset.folder === st.folder));
+  $('#gcount').textContent = `${L.length} ${L.length === 1 ? 'disco' : 'dischi'}${st.folder !== 'Tutte' ? ' nella cartella ' + fname(st.folder) : ''}${q ? ' per «' + st.q.trim() + '»' : ''}`;
+  $('#grid').className = st.view === 'grid' ? 'grid' : 'list';
+  $('#grid').innerHTML = !L.length ? '<p class="empty">Nessun disco trovato. Prova un\'altra ricerca o la cartella Tutte.</p>' : st.view === 'grid' ? L.map(d => card(d)).join('') :
+    L.map(d => `<button class="lr" data-d="${esc(d.id)}">${cov(d.cover, d.artista, d.titolo)}<span><b>${esc(d.titolo)}</b><span class="m">${esc(d.artista)}</span></span><span class="n yr">${esc(d.anno || '—')}</span><span class="m h">${esc(fcat(d.formato))}</span><span class="m h">${esc(fname(d.cartella))}</span></button>`).join('');
+}
+
+// ================= LA CASSA (cassa 3D, pila, coverflow) =================
+// Un solo motore: posizione continua E.pos che insegue E.tgt con una molla; ogni modo decide la trasformazione di ogni disco
+const E = {L: [], N: 0, pos: 0, tgt: 0, v: 0, lt: 0, mode: store.get('mode', 'cassa'), els: new Map(), raf: 0, drag: null, wacc: 0, S: 300, W: 0, Hs: 0, F: 9, ci: -1, hi: -1, touch: false, ord: new Map()};
+const MODES = [['cassa', 'Cassa', '<path d="M3 11h18v9H3zM6 11V5.5h3V11M10.5 11V4h3v7M15 11V6.5h3V11"/>'], ['pila', 'Pila', '<path d="M5 6h14M5 10h14M4 14.5h16M5 19h14"/>'], ['flow', 'Coverflow', '<path d="M9 5h6v14H9zM3.5 7.5 7 7v10l-3.5-.5zM20.5 7.5 17 7v10l3.5-.5z"/>']];
+const IMM = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+function renderCassa() {
+  const fs = ['Tutte', ...new Set(D.map(d => d.cartella))];
+  $('#v-cassa').innerHTML = `
+  <section class="wrap cx-top"><div><h1>La cassa</h1><p class="sub" id="cx-sub"></p></div>
+    <div class="cx-act"><button class="ib" id="imm-go" aria-label="A tutto schermo">${IMM}</button><button class="btn pri" id="mood-btn">Set per umore</button></div>
+    <div class="cx-tools"><input class="search" id="xq" type="search" placeholder="Cerca nella cassa" aria-label="Cerca nella cassa">
+      <select id="xf" aria-label="Cartella">${fs.map(f => `<option value="${esc(f)}">${esc(f === 'Tutte' ? 'Tutte' : fname(f))}</option>`).join('')}</select>
+      <div class="seg md" role="group" aria-label="Vista della cassa">${MODES.map(([k, l, ic]) => `<button data-mode="${k}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ic}</svg><span>${l}</span></button>`).join('')}</div>
+</div></section>
+  <div class="stage" id="stage" tabindex="0" role="listbox" aria-label="Dischi: usa le frecce per sfogliare, Invio per aprire"><div class="cx-shadow"></div></div>
+  <button class="ib" id="imm-x" aria-label="Esci dal tutto schermo">${XI}</button>
+  <div class="wrap cx-foot"><div class="cx-cap"><button class="ib" id="cx-prev" aria-label="Disco precedente">${AR(-1)}</button><div class="ct" aria-live="polite"></div><button class="ib" id="cx-next" aria-label="Disco successivo">${AR(1)}</button></div>
+    <p class="hint" id="cx-hint"></p><nav class="az" id="az" aria-label="Salta alla lettera"></nav></div>`;
+  const sg = $('#stage');
+  const ro = new ResizeObserver(() => {measure(); draw()}); ro.observe(sg);
+  sg.addEventListener('pointerdown', e => {if (e.button) return; E.touch = e.pointerType !== 'mouse'; E.drag = {x: e.clientX, y: e.clientY, p0: E.pos, moved: false, ax: null, lt: performance.now(), lp: E.pos, v: 0, id: e.pointerId}});
+  sg.addEventListener('pointermove', e => {
+    const g = E.drag; if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.ax) {
+      if (Math.hypot(dx, dy) < 6) return;
+      g.ax = E.mode === 'pila' ? 'y' : Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (E.mode !== 'pila' && g.ax === 'y' && e.pointerType !== 'mouse') {E.drag = null; return}
+      g.moved = true; g.p0 = E.pos; g.x = e.clientX; g.y = e.clientY; E.v = 0; try {sg.setPointerCapture(e.pointerId)} catch {}
+      return;
+    }
+    const d = E.mode === 'pila' ? -dy : g.ax === 'x' ? -dx : -dy;
+    let p = g.p0 + d / dstep(), mx = E.L.length - 1;
+    if (p < 0) p = -rub(-p); else if (p > mx) p = mx + rub(p - mx);   // resistenza elastica oltre i bordi
+    E.pos = p;
+    const now = performance.now(), dt = now - g.lt;
+    if (dt > 12) {g.v = g.v * .3 + (E.pos - g.lp) / dt * 1000 * .7; g.lt = now; g.lp = E.pos}
+    draw();
+  });
+  const end = e => {
+    const g = E.drag; if (!g || g.id !== e.pointerId) return; E.drag = null;
+    if (!g.moved) {const el = e.target.closest('.ci'); if (el) tapItem(+el.dataset.i); return}
+    const v = performance.now() - g.lt > 90 ? 0 : Math.max(-40, Math.min(40, g.v));
+    E.v = v; go(Math.round(E.pos + v * (E.mode === 'cassa' ? .16 : .22)), true);
+  };
+  sg.addEventListener('pointerup', end);
+  sg.addEventListener('pointercancel', e => {if (E.drag) {const m = E.drag.moved; E.drag = null; if (m) go(Math.round(E.pos), true)}});
+  sg.addEventListener('wheel', e => {
+    e.preventDefault(); E.touch = false;
+    const dl = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    E.wacc += e.deltaMode === 1 ? dl * 30 : dl;
+    const step = E.mode === 'cassa' ? 60 : E.mode === 'flow' ? 55 : 40;
+    if (Math.abs(E.wacc) >= step) {const n = Math.trunc(E.wacc / step); E.wacc -= n * step; go(E.tgt + n, true)}
+  }, {passive: false});
+  sg.addEventListener('keydown', e => {
+    const k = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, PageDown: 10, PageUp: -10}[e.key];
+    if (k) {e.preventDefault(); go(E.tgt + k)}
+    else if (e.key === 'Home') {e.preventDefault(); go(0)} else if (e.key === 'End') {e.preventDefault(); go(E.L.length - 1)}
+    else if (e.key === 'Enter' || e.key === ' ') {e.preventDefault(); tapItem(Math.round(E.tgt))}
+    else if (e.key === 'Escape' && document.body.classList.contains('imm')) immersive(false);
+  });
+  // A–Z: tocca una lettera o scorri il dito sulle lettere
+  const az = $('#az');
+  let scrub = null;
+  const at = e => {const b = document.elementFromPoint(e.clientX, e.clientY)?.closest('#az button'); if (b && !b.disabled && b.dataset.az !== scrub) {scrub = b.dataset.az; jump(scrub); tick()}};
+  az.addEventListener('pointerdown', e => {scrub = ''; E.touch = e.pointerType !== 'mouse'; at(e)});
+  az.addEventListener('pointermove', e => {if (scrub !== null && (e.buttons || e.pointerType !== 'mouse')) at(e)});
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => az.addEventListener(t, () => {scrub = null}));
+  buildCrate();
+}
+const rub = x => 1 - 1 / (x * .55 + 1);
+const dstep = () => E.mode === 'cassa' ? Math.max(44, E.S * .17) : E.mode === 'flow' ? E.S * .3 : Math.max(36, E.S * .26);
+const tick = () => {if (E.touch && navigator.vibrate) try {navigator.vibrate(3)} catch {}};
+const jump = l => {const i = E.L.findIndex(x => (x.div || ini(x)) === l); if (i >= 0) go(i)};
+function immersive(on) {
+  document.body.classList.toggle('imm', on);
+  if (on) $('#stage').focus({preventScroll: true});
+  requestAnimationFrame(() => {measure(); draw()});
+}
+
+function buildCrate(keep) {
+  const q = st.xq.trim().toLowerCase();
+  const rs = D.filter(d => (st.xf === 'Tutte' || d.cartella === st.xf) && (!q || `${d.artista} ${d.titolo} ${d.etichetta} ${d.cat} ${d.stili.join(' ')}`.toLowerCase().includes(q)))
+    .sort((a, b) => IT.compare(skey(a), skey(b)) || (a.anno || 9999) - (b.anno || 9999) || IT.compare(a.titolo, b.titolo));
+  const cnt = rs.reduce((o, d) => (o[ini(d)] = (o[ini(d)] || 0) + 1, o), {});
+  const cur = keep && E.L[Math.round(E.tgt)];
+  E.L = []; E.ord = new Map();
+  let last = null;
+  rs.forEach((d, i) => {const l = ini(d); if (E.mode === 'cassa' && l !== last) E.L.push({div: l, n: cnt[l]}); last = l; E.ord.set(d.id, i + 1); E.L.push(d)});
+  E.N = rs.length;
+  for (const el of E.els.values()) el.remove();
+  E.els.clear();
+  const at = cur && !cur.div ? E.L.indexOf(cur) : -1;
+  E.pos = E.tgt = at >= 0 ? at : E.L[0]?.div && E.L.length > 1 ? 1 : 0; E.v = 0; E.ci = -1; E.hi = -1;
+  const sg = $('#stage'); sg.dataset.mode = E.mode;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === E.mode));
+  $('#cx-sub').textContent = `${E.N} ${E.N === 1 ? 'disco' : 'dischi'} in ordine di artista${st.xf !== 'Tutte' ? ', cartella ' + fname(st.xf) : ''}. ${{cassa: 'Sfoglia una busta alla volta, con i divisori dalla A alla Z.', pila: 'I dischi impilati con la costa in vista: scorri e quello al centro si alza.', flow: 'Le copertine in fila: scorri di lato.'}[E.mode]}`;
+  $('#cx-hint').textContent = {cassa: 'Trascina di lato, usa la rotella o le frecce. Tocca la busta davanti per aprirla.', pila: 'Trascina su e giù, usa la rotella o le frecce. Tocca il disco alzato per la scheda.', flow: 'Trascina di lato, usa la rotella o le frecce. Tocca la copertina al centro per la scheda.'}[E.mode];
+  $('#az').innerHTML = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button data-az="${l}" ${cnt[l] ? '' : 'disabled'} aria-label="Lettera ${l === '#' ? 'numeri e simboli' : l}">${l}</button>`).join('');
+  measure(); draw();
+}
+
+function measure() {
+  const sg = $('#stage'); if (!sg) return;
+  E.W = sg.clientWidth; E.Hs = sg.clientHeight;
+  if (!E.W) return;
+  const m = E.mode;
+  E.S = Math.round(m === 'cassa' ? Math.min(E.W * .74, E.Hs * .6, 440) : m === 'flow' ? Math.min(E.W * .5, E.Hs * .62, 380) : Math.min(E.W * .7, E.Hs * .46, 360));
+  E.F = m === 'cassa' ? 9 : m === 'flow' ? Math.ceil((E.W / 2 - E.S * .6) / (E.S * .2)) + 2 : Math.ceil((E.Hs / 2 - E.S * .7) / pstep()) + 3;
+  E.yb = m === 'cassa' ? Math.max(0, E.Hs / 2 - 34 - E.S / 2) : m === 'pila' && document.body.classList.contains('imm') ? -Math.min(70, E.Hs * .08) : 0;
+  sg.style.setProperty('--sph', Math.max(10, Math.round(E.S * .042)) + 'px');
+  for (const el of E.els.values()) el.style.width = el.style.height = E.S + 'px';
+}
+const pstep = () => Math.max(22, E.S * .19);
+
+function mk(it, i) {
+  const el = document.createElement('div');
+  el.className = 'ci' + (it.div ? ' dv' : '');
+  el.dataset.i = i;
+  el.setAttribute('role', 'option');
+  el.style.width = el.style.height = E.S + 'px';
+  if (it.div) {
+    const p = it.div === '#' ? 0 : it.div.charCodeAt(0) - 64;
+    el.innerHTML = `<em class="tab" style="left:${4 + p % 9 * 9.5}%">${esc(it.div)}</em><div class="cf"><b>${esc(it.div)}</b><span>${it.n} ${it.n === 1 ? 'disco' : 'dischi'}</span><i class="sh"></i></div>`;
+    el.setAttribute('aria-label', `Divisore ${it.div}`);
+  } else {
+    const c = it.col || `hsl(${hue(it.artista + it.titolo)} 30% 40%)`;
+    el.style.setProperty('--c', c);
+    el.style.setProperty('--sc', lum(it.col) > .6 ? '#151515' : '#f5f3ee');
+    el.innerHTML = `<div class="cf">${cov(it.cover, it.artista, it.titolo)}<i class="sh"></i></div><div class="sp"><span>${esc(it.artista)} · ${esc(it.titolo)}</span><small>${esc(it.cat || '')}</small></div>`;
+    el.setAttribute('aria-label', `${it.artista}, ${it.titolo}`);
+  }
+  el._sh = el.querySelector('.sh');
+  return el;
+}
+
+// Ogni frame cambia solo transform, opacità e z-index: niente ricalcolo di misure
+function place(el, k) {
+  const S = E.S, a = Math.abs(k);
+  let t, z, o = 1, dk = 0;
+  if (E.mode === 'cassa') {
+    if (k >= 0) {t = `translate3d(-50%,calc(-50% + ${E.yb - k * S * .045}px),${-k * S * .1}px)`; z = 500 - Math.round(k * 10); dk = Math.min(.55, k * .07); o = k > E.F - 1 ? Math.max(0, E.F - k) : 1}
+    else {const r = Math.min(a, 1) * 76 + Math.max(0, a - 1) * 5; t = `translate3d(-50%,calc(-50% + ${E.yb + Math.max(0, a - 1) * S * .05}px),${a * 6}px) rotateX(${-r}deg)`; z = 600 - Math.round(a * 10); dk = Math.min(.5, a * .3); o = a > 1.8 ? Math.max(0, 2.8 - a) : 1}
+  } else if (E.mode === 'flow') {
+    const c = Math.max(-1, Math.min(1, k)), x = a <= 1 ? k * S * .6 : Math.sign(k) * (S * .6 + (a - 1) * S * .2);
+    t = `translate3d(calc(-50% + ${x}px),-50%,${-Math.abs(c) * S * .5}px) rotateY(${-c * 60}deg)`; z = 500 - Math.round(a * 10); dk = Math.min(.45, a * .12); o = a > E.F ? 0 : 1;
+  } else {
+    // Pila: i dischi stesi all'indietro con la costa verso di te; quello al centro si alza e fa spazio
+    const u = Math.min(1, a), g = S * .5 + S * .23 + 14, ps = pstep();
+    const y = a <= 1 ? k * g : Math.sign(k) * (g + (a - 1) * ps);
+    t = `translate3d(-50%,calc(-50% + ${E.yb + y}px),${(1 - u) * S * .1}px) rotateX(${u * 66}deg)`;
+    z = a < .5 ? 900 : 500 - Math.round(k * 4);
+    dk = Math.min(.42, u * .16 + Math.max(0, a - 1) * .03);
+    o = a > E.F - 1 ? Math.max(0, E.F - a) : 1;
+  }
+  const s = el.style;
+  s.transform = t; s.zIndex = z; s.opacity = o < 1 ? o : '';
+  if (el._sh) el._sh.style.opacity = dk;
+}
+
+function draw() {
+  if (!E.W || !$('#stage')) return;
+  const p = E.pos, n = E.L.length, b = E.mode === 'cassa' ? 3 : E.F;
+  const lo = Math.max(0, Math.floor(p) - b), hi = Math.min(n - 1, Math.ceil(p) + E.F);
+  for (const [i, el] of E.els) if (i < lo || i > hi) {el.remove(); E.els.delete(i)}
+  const sg = $('#stage');
+  for (let i = lo; i <= hi; i++) {
+    let el = E.els.get(i);
+    if (!el) {el = mk(E.L[i], i); E.els.set(i, el); sg.append(el); hyd(el)}
+    place(el, i - p);
+  }
+  const c = Math.max(0, Math.min(n - 1, Math.round(p)));
+  if (c !== E.hi) {if (E.hi >= 0 && (E.drag || E.raf)) tick(); E.hi = c}
+  caption();
+}
+// Molla smorzata: segue la spinta del dito e si ferma morbida sul disco
+function frame(t) {
+  E.raf = 0;
+  if (E.drag) {E.lt = 0; return}
+  const dt = E.lt ? Math.min(.034, (t - E.lt) / 1000) : 1 / 60; E.lt = t;
+  const d = E.tgt - E.pos;
+  if (RM.matches || (Math.abs(d) < .0015 && Math.abs(E.v) < .02)) {E.pos = E.tgt; E.v = 0; E.lt = 0; draw(); return}
+  const k = 150, c = 2 * Math.sqrt(k) * .92;
+  for (let h = dt; h > 0; h -= 1 / 120) {const s = Math.min(h, 1 / 120); E.v += (k * (E.tgt - E.pos) - c * E.v) * s; E.pos += E.v * s}
+  draw();
+  E.raf = requestAnimationFrame(frame);
+}
+const go = (i, keepV) => {
+  i = Math.max(0, Math.min(E.L.length - 1, i));
+  if (!keepV) E.v = 0;
+  if (Math.abs(i - E.pos) > 14) {E.pos = i - Math.sign(i - E.pos) * 8; E.v = 0}   // salti lunghi: arriva vicino e poi scorre
+  E.tgt = i;
+  if (!E.raf) {E.lt = 0; E.raf = requestAnimationFrame(frame)}
+  caption();
+};
+const tapItem = i => {const it = E.L[i]; if (!it) return; if (i === Math.round(E.tgt) && Math.abs(E.pos - E.tgt) < .3 && !it.div) openSheet('d', it.id); else go(i)};
+function caption() {
+  const i = Math.max(0, Math.min(E.L.length - 1, Math.round(E.drag ? E.pos : E.tgt))), it = E.L[i], box = $('#v-cassa .ct');
+  if (!box || E.ci === i) return;
+  E.ci = i;
+  if (!it) box.innerHTML = '<p class="sub">Nessun disco con questi filtri.</p>';
+  else if (it.div) box.innerHTML = `<div><b>${esc(it.div)}</b><span class="m">${it.n} ${it.n === 1 ? 'disco' : 'dischi'}</span></div>`;
+  else box.innerHTML = `<button data-d="${esc(it.id)}"><b>${esc(it.titolo)}</b><span class="m">${esc(it.artista)}${it.anno ? ' · ' + it.anno : ''}</span><span class="nn">${E.ord.get(it.id)} / ${E.N}</span></button>`;
+  const l = it ? it.div || ini(it) : '';
+  document.querySelectorAll('#az button').forEach(b => b.setAttribute('aria-current', b.dataset.az === l));
+}
+
+// ================= CANONE =================
+function renderCanon() {
+  const n = {lib: 0, vin: 0, buy: 0};
+  C.forEach(r => n[cs(r)]++);
+  const gs = [...new Set(C.map(r => r.genere))];
+  $('#v-canone').innerHTML = `
+  <section class="wrap ch"><div><h1>Il canone</h1><p class="sub">${C.length} brani di riferimento in ${gs.length} generi, per arrangiamento, mix, timbro, groove e dinamica.</p></div>
+    <div class="prog"><div><b>${n.lib}</b><span>in libreria</span></div><div><b>${n.vin}</b><span>sui tuoi vinili</span></div><div><b>${n.buy}</b><span>da comprare</span></div></div></section>
+  <section class="wrap"><div class="tb"><input class="search" id="cq" type="search" placeholder="Cerca brano, artista, album o motivo" aria-label="Cerca nel canone">
+    <div class="chips" id="cst">${['tutti', 'lib', 'vin', 'buy'].map(k => `<button class="chip" data-cst="${k}">${k === 'tutti' ? 'Tutti' : CSL[k]}<small>${k === 'tutti' ? C.length : n[k]}</small></button>`).join('')}</div></div>
+    <div class="chips" id="cgen">${['Tutti', ...gs].map(g => `<button class="chip" data-gen="${esc(g)}">${esc(g)}<small>${g === 'Tutti' ? C.length : C.filter(r => r.genere === g).length}</small></button>`).join('')}</div></section>
+  <div id="clist"></div>`;
+  renderCList();
+}
+function renderCList() {
+  const q = st.cq.trim().toLowerCase();
+  document.querySelectorAll('[data-cst]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cst === st.cstat));
+  document.querySelectorAll('[data-gen]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gen === st.genre));
+  const L = C.filter(r => (st.genre === 'Tutti' || r.genere === st.genre) && (st.cstat === 'tutti' || cs(r) === st.cstat) && (!q || `${r.titolo} ${r.artista} ${r.album} ${r.perche} ${r.id}`.toLowerCase().includes(q)));
+  const groups = [...new Set(L.map(r => r.genere))];
+  $('#clist').innerHTML = groups.length ? groups.map(g => {const rs = L.filter(r => r.genere === g);
+    return `<section class="wrap cg"><div class="sh"><div><h2>${esc(g)}<small>${rs.length} brani</small></h2></div></div>
+    ${rs.map(r => `<button class="cr" data-c="${esc(r.id)}">${cov(r.cover, r.artista, r.titolo)}<span class="yr">${esc(r.anno)}</span><span><b>${esc(r.titolo)}</b><span class="m">${esc(r.artista)}${r.bpm ? ' · ' + esc(r.bpm) + ' BPM' : ''}${r.key ? ' · ' + esc(r.key) : ''}</span></span>${pill(r)}</button>`).join('')}</section>`}).join('') : '<p class="empty wrap">Nessun brano con questi filtri.</p>';
+}
+
+// ================= NUMERI =================
+const money = v => typeof v === 'number' ? v.toLocaleString('it-IT', {style: 'currency', currency: 'EUR', maximumFractionDigits: v < 100 ? 2 : 0}) : String(v || '—');
+function renderStats() {
+  const cnt = (arr) => Object.entries(arr.reduce((o, k) => (k && (o[k] = (o[k] || 0) + 1), o), {})).sort((a, b) => b[1] - a[1]);
+  const bars = (rows, acc) => {const mx = Math.max(...rows.map(r => r[1]), 1); return `<div class="bars">${rows.map(([k, v], i) => `<div class="br"><span class="bk" title="${esc(k)}">${esc(k)}</span><span class="bt"><i class="${acc && i === 0 ? 'a' : ''}" style="width:${v / mx * 100}%"></i></span><span class="bv">${v}</span></div>`).join('')}</div>`};
+  const folds = cnt(D.map(d => d.cartella)).map(r => r[0]);
+  const fc = f => `var(--f${Math.min(folds.indexOf(f) + 1, 4)})`;
+  const dec = {};
+  D.forEach(d => {if (!d.anno) return; const k = Math.floor(d.anno / 10) * 10; (dec[k] ??= {})[d.cartella] = (dec[k][d.cartella] || 0) + 1});
+  const decs = Object.keys(dec).map(Number).sort((a, b) => a - b);
+  const tot = k => Object.values(dec[k]).reduce((a, b) => a + b, 0);
+  const top = decs.reduce((a, b) => tot(b) > tot(a) ? b : a, decs[0]);
+  const mx = Math.max(...decs.map(tot));
+  const noYear = D.filter(d => !d.anno).length;
+  const yrs = D.filter(d => d.anno).map(d => d.anno);
+  const owned = C.filter(r => cs(r) !== 'buy').length;
+  const artists = new Set(D.filter(d => d.artista !== 'Various').map(d => d.artista)).size;
+  const old = folds.map(f => {const y = D.filter(d => d.cartella === f && d.anno).map(d => d.anno).sort((a, b) => a - b); return [f, y.length ? y[Math.floor(y.length / 2)] : 0]});
+  const gs = [...new Set(C.map(r => r.genere))];
+  const hrs = D.reduce((a, d) => a + dsec(d), 0) / 3600;
+  const pv = own && VAL && VAL.dischi ? Object.entries(VAL.dischi).filter(([id, v]) => byD.has(id) && typeof v.low === 'number').sort((a, b) => b[1].low - a[1].low) : [];
+  const vt = own && VAL && VAL.tot ? VAL.tot : null;
+  $('#v-numeri').innerHTML = `
+  <section class="wrap st" style="padding-block:clamp(24px,4vw,48px) 8px"><h1>Gli anni '${String(top).slice(2)} riempiono lo scaffale</h1><p class="sub">${tot(top)} dischi su ${D.length} vengono da quel decennio. Anno mediano per cartella: ${old.filter(o => o[0] !== 'Uncategorized').map(([f, y]) => `${esc(fname(f))} ${y}`).join(', ')}.</p></section>
+  <section class="wrap"><div class="circles">
+    ${vt ? `<div class="circ val"><b>${esc(vt.median || '—')}</b><span>valore mediano</span><span class="small">da ${esc(vt.minimum || '—')} a ${esc(vt.maximum || '—')}</span></div>` : ''}
+    <div class="circ"><b>${D.length}</b><span>dischi</span><em>${Math.round(hrs)} ore di musica</em></div>
+    <div class="circ"><b>${artists}</b><span>artisti</span></div>
+    <div class="circ"><b>${W.length}</b><span>desideri</span></div>
+    <div class="circ"><b>${new Set(D.map(lab)).size}</b><span>etichette</span></div>
+    <div class="circ"><b>${Math.min(...yrs)}</b><span>il più vecchio</span><em>${Math.max(...yrs)} il più nuovo</em></div>
+    <div class="circ"><b>${owned}/${C.length}</b><span>canone a portata</span><em>libreria o vinile</em></div></div>
+    ${vt ? `<p class="sub small" style="text-align:center;margin:-6px 0 14px">Valore stimato da Discogs${VAL.data ? ' il ' + esc(dmy(VAL.data + 'T12:00')) : ''}. Lo vedi solo tu.</p>` : ''}</section>
+  <section class="wrap"><div class="panels">
+    ${pv.length ? `<div class="pnl w"><h3>I dischi che valgono di più</h3><p class="sub">Prezzo più basso oggi in vendita su Discogs, in euro. Visibile solo a te.</p><div class="bars">${pv.slice(0, 12).map(([id, v], i) => {const d = byD.get(id); return `<button class="br" data-d="${esc(id)}"><span class="bk">${esc(d.artista)} · ${esc(d.titolo)}</span><span class="bt"><i class="${i ? '' : 'a'}" style="width:${v.low / pv[0][1].low * 100}%"></i></span><span class="bv">${money(v.low)}</span></button>`}).join('')}</div></div>` : ''}
+    <div class="pnl w"><h3>Dischi per decennio di uscita</h3><p class="sub">Diviso per cartella${noYear ? `; ${noYear} dischi senza anno non sono contati` : ''}.</p>
+      <div class="cols">${decs.map(k => `<div class="col"><span class="v">${tot(k)}</span><div class="stk" style="height:${tot(k) / mx * 82}%">${folds.filter(f => dec[k][f]).map(f => `<i style="flex:${dec[k][f]};background:${fc(f)}" title="${esc(f)}: ${dec[k][f]}"></i>`).join('')}</div><span class="l">'${String(k).slice(2)}</span></div>`).join('')}</div>
+      <div class="lg">${folds.map(f => `<span><i style="background:${fc(f)}"></i>${esc(fname(f))}</span>`).join('')}</div></div>
+    <div class="pnl"><h3>Artisti più presenti</h3><p class="sub">Compilation escluse.</p>${bars(cnt(D.filter(d => d.artista !== 'Various').map(d => d.artista)).slice(0, 10), 1)}</div>
+    <div class="pnl"><h3>Etichette</h3><p class="sub">Prima etichetta indicata.</p>${bars(cnt(D.map(lab)).slice(0, 10), 1)}</div>
+    <div class="pnl"><h3>Formati</h3><p class="sub">Dal campo formato di Discogs.</p>${bars(cnt(D.map(d => fcat(d.formato))))}</div>
+    <div class="pnl"><h3>Generi</h3><p class="sub">Generi Discogs; un disco può averne più d'uno.</p>${bars(cnt(D.flatMap(d => d.generi)).slice(0, 10))}</div>
+    <div class="pnl"><h3>Condizione del disco</h3><p class="sub">Scala Discogs, da Mint a Poor.</p>${bars(GR.map(g => [g, D.filter(d => ab(d.cond) === g).length]).filter(r => r[1]))}</div>
+    <div class="pnl"><h3>Condizione della busta</h3><p class="sub">Stessa scala.</p>${bars(GR.map(g => [g, D.filter(d => ab(d.busta) === g).length]).filter(r => r[1]))}</div>
+    <div class="pnl w"><h3>Il canone per genere</h3><p class="sub">Quanto ne hai già: in libreria, sui tuoi vinili, da comprare.</p>
+      <div class="bars">${gs.map(g => {const rs = C.filter(r => r.genere === g), a = rs.filter(r => cs(r) === 'lib').length, b = rs.filter(r => cs(r) === 'vin').length; return `<div class="br"><span class="bk">${esc(g)}</span><span class="bt"><i class="a" style="width:${a / rs.length * 100}%"></i><i style="width:${b / rs.length * 100}%"></i></span><span class="bv">${a + b}/${rs.length}</span></div>`}).join('')}</div>
+      <div class="lg"><span><i style="background:var(--acc)"></i>In libreria</span><span><i style="background:var(--ink)"></i>Sul tuo vinile</span><span><i style="background:var(--line)"></i>Da comprare</span></div></div>
+  </div></section>`;
+}
+
+// ================= SCHEDE =================
+const X = `<button class="ib x" id="sh-x" aria-label="Chiudi">${XI}</button>`;
+const grade = g => `<div class="grade" aria-hidden="true">${GR.map((x, i) => `<i class="${GR.indexOf(ab(g)) >= 0 && i < GR.length - GR.indexOf(ab(g)) ? 'on' : ''}"></i>`).join('')}</div>`;
+const tagChips = d => {const t = [...(d.anno ? [String(d.anno)] : []), ...d.generi, ...d.stili]; return t.length ? `<div class="chips wr" style="margin-bottom:14px">${t.map(g => `<span class="chip">${esc(g)}</span>`).join('')}</div>` : ''};
+
+function recSheet(d) {
+  const inL = LS.filter(l => (l.dischi || []).includes(d.id));
+  const aa = (d.artisti || []).map(x => byA.get(x)).find(Boolean);
+  const head = `<h2>${esc(d.titolo)}</h2><p class="ar">${aa ? `<button class="alink" data-a="${aa.id}" data-push="1">${esc(d.artista)} ›</button>` : esc(d.artista)}</p>${tagChips(d)}
+    ${inL.length ? `<div class="inl">${inL.map(l => `<button data-l="${esc(l.id)}" data-push="1">In «${esc(l.nome)}»</button>`).join('')}</div>` : ''}
+    ${own && DB ? `<div class="addl"><select id="al-s" aria-label="Aggiungi a una lista"><option value="">Aggiungi a una lista…</option>${LS.filter(l => !inL.includes(l)).map(l => `<option value="${esc(l.id)}">${esc(l.nome)}</option>`).join('')}<option value="__new">Nuova lista…</option></select><input class="in" id="al-n" placeholder="Nome della nuova lista" hidden maxlength="80"><button class="btn sm" id="al-go" data-id="${esc(d.id)}">Aggiungi</button><span class="ok" id="al-ok"></span></div>` : ''}
+    <div class="seg tabs-s" role="tablist">${[['album', 'Album'], ['versione', 'Versione'], ['note', 'Note']].map(([k, l]) => `<button role="tab" data-stab="${k}" aria-selected="${sheetTab === k}">${l}${k === 'note' && (NT[d.id] || d.note) ? ' •' : ''}</button>`).join('')}</div>`;
+  let body = '';
+  if (sheetTab === 'album') {
+    const onPos = new Map(d.canone.filter(b => b.pos).map(b => [b.pos, b]));
+    const loose = d.canone.filter(b => !b.pos || !d.tracce.some(t => t.p === b.pos));
+    const tot = d.tracce.reduce((a, t) => a + tsec(t.d), 0);
+    const sr = SR[d.id];
+    body = `${d.tracce.length ? `<h4>${d.tracce.length} tracce${tot ? `<small>${hm(tot)}</small>` : ''}</h4><ol class="tl">${d.tracce.map(t => {const c = onPos.get(t.p); return `<li class="${c ? 'on' : ''}"><span class="p">${esc(t.p)}</span><span>${esc(t.t)}</span>${c ? `<button class="cbtn" data-c="${esc(c.id)}" data-push="1">Canone ${esc(c.id)} →</button>` : `<span class="n yr">${esc(t.d)}</span>`}</li>`}).join('')}</ol>` : ''}
+      ${loose.length ? `<h4>Brani del canone su questo disco</h4><ol class="tl">${loose.map(b => `<li class="on"><span class="p">${esc(b.pos || '?')}</span><span>${esc(b.titolo)}</span><button class="cbtn" data-c="${esc(b.id)}" data-push="1">${esc(b.id)} →</button></li>`).join('')}</ol>` : ''}
+      ${(d.video || []).length ? `<h4>Video<small>${d.video.length} su YouTube</small></h4><div class="vids">${d.video.slice(0, 12).map(v => `<a class="vid" href="${esc(v.u)}" target="_blank" rel="noopener"><span class="vp">${PLAY}</span><span><b>${esc(v.t)}</b><span class="m">${v.d ? dur(v.d) + ' · ' : ''}YouTube ↗</span></span></a>`).join('')}</div>` : ''}
+      <h4>Ascolta</h4>${links(listen(d))}
+      <p class="sub" style="margin:-8px 0 16px">${d.deezer ? 'Album trovato su Deezer; gli altri link cercano il disco nei servizi.' : 'Non trovato su Deezer: i link cercano il disco nei servizi di streaming e su YouTube.'}</p>
+      ${sr || SM ? `<h4>Storia del disco</h4><p class="story" id="story-t" ${sr ? '' : 'hidden'}>${sr ? esc(sr.testo) : ''}</p>
+        ${sr ? `<p class="sub small">Scritta da Claude il ${esc(dmy(sr.agg))}: può contenere imprecisioni.${own && SM ? ' <button class="cbtn" id="story-go" data-id="' + esc(d.id) + '">Riscrivi</button>' : ''}</p>` : `<button class="btn" id="story-go" data-id="${esc(d.id)}">Racconta questo disco</button><p class="sub small" id="story-n">Claude scrive due paragrafi su come è nato e perché conta.${own && DB ? ' Il testo resta salvato qui.' : ' Il testo non viene salvato.'}</p>`}` : ''}`;
+  } else if (sheetTab === 'versione') {
+    const v = own && VAL && VAL.dischi ? VAL.dischi[d.id] : null;
+    body = `<dl class="facts"><div><dt>Uscita</dt><dd>${esc(/^\d{4}-\d\d-\d\d$/.test(d.uscita || '') && !/-00/.test(d.uscita) ? new Date(d.uscita + 'T12:00').toLocaleDateString('it-IT', {day: 'numeric', month: 'long', year: 'numeric'}) : d.anno || '—')}</dd></div>
+        <div><dt>Etichetta</dt><dd>${esc(d.etichetta || '—')}</dd></div><div><dt>Catalogo</dt><dd style="font-family:var(--mono);font-size:14px">${esc(d.cat || '—')}</dd></div>
+        <div><dt>Formato</dt><dd>${esc(d.formato)}</dd></div>${d.paese ? `<div><dt>Paese</dt><dd>${esc(d.paese)}</dd></div>` : ''}<div><dt>Cartella</dt><dd>${esc(fname(d.cartella))}</dd></div>
+        <div><dt>Disco</dt><dd>${esc(ab(d.cond) || '—')}</dd>${d.cond ? grade(d.cond) : ''}</div><div><dt>Busta</dt><dd>${esc(ab(d.busta) || '—')}</dd>${d.busta ? grade(d.busta) : ''}</div>
+        <div><dt>Aggiunto</dt><dd>${esc(dmy(d.aggiunto + 'T12:00'))}</dd></div>${(d.bc || []).length ? `<div><dt>Codice a barre</dt><dd style="font-family:var(--mono);font-size:14px">${esc(d.bc[0])}</dd></div>` : ''}
+        ${v ? `<div><dt>In vendita da</dt><dd>${typeof v.low === 'number' ? money(v.low) : '—'}</dd><span class="sub small">${v.n || 0} copie · solo tu</span></div>` : ''}</dl>
+      ${links([['Apri su Discogs', `https://www.discogs.com/release/${encodeURIComponent(d.id)}`], ['Copie in vendita', `https://www.discogs.com/sell/release/${encodeURIComponent(d.id)}`]])}`;
+  } else {
+    const mine = NT[d.id] || '';
+    body = `${d.note ? `<h4>Nota su Discogs</h4><p class="why">${esc(d.note)}</p>` : ''}
+      <h4>Le tue note</h4>${own && DB ? `<textarea id="note-t" placeholder="Dove l'hai preso, com'è il suono, chi te l'ha regalato…" maxlength="4000">${esc(mine)}</textarea><div class="btns" style="margin-top:10px"><button class="btn pri" id="note-save" data-id="${esc(d.id)}">Salva la nota</button><span class="ok" id="note-ok"></span></div>`
+        : mine ? `<p class="story">${esc(mine)}</p>` : `<p class="sub">${DB ? 'Nessuna nota su questo disco.' : 'Nessuna nota su questo disco.'}</p>`}`;
+  }
+  return `<div class="sheet">${X}<div class="dk"><div class="deck in">${deck(d.cover, d.artista, d.titolo)}</div></div><div>${backBtn()}${head}<div id="tabp">${body}</div></div></div>`;
+}
+
+function canonSheet(r) {
+  const lk = o => Object.entries(o).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join('');
+  const f0 = r.files[0] || {};
+  return `<div class="sheet">${X}<div class="dk"><div class="deck in">${deck(r.cover, r.artista, r.titolo)}</div></div><div>${backBtn()}
+    <p class="k">${esc(r.genere)} · ${esc(r.id)}</p><h2>${esc(r.titolo)}</h2><p class="ar">${esc(r.artista)}</p>
+    <p class="why">${esc(r.perche)}</p>
+    <dl class="facts"><div><dt>Anno</dt><dd>${esc(r.anno)}</dd></div><div><dt>Album</dt><dd>${esc(r.album || '—')}</dd></div>
+      <div><dt>BPM</dt><dd class="n">${esc(r.bpm || (f0.bpm ? Math.round(f0.bpm) + ' (misurato)' : '—'))}</dd></div><div><dt>Tonalità</dt><dd>${esc(r.key || f0.key || '—')}</dd></div>
+      ${r.durata ? `<div><dt>Durata</dt><dd class="n">${dur(r.durata)}</dd></div>` : ''}<div><dt>Diritti</dt><dd>${esc(r.diritti || '—')}</dd></div><div><dt>Stato</dt><dd>${pill(r)}</dd></div></dl>
+    ${r.files.length ? `<h4>In libreria</h4><div class="files">${r.files.map((f, i) => `<div class="fl"><button class="play" data-play="${esc(r.id)}" data-i="${i}" aria-label="Ascolta">${PLAY}</button><div><b style="font-size:15px;overflow-wrap:anywhere">${esc(f.nome)}</b><div class="m">${[f.formato, dur(f.durata), f.lufs != null ? f.lufs + ' LUFS' : '', f.tp != null ? f.tp + ' dBTP' : '', f.lra != null ? 'LRA ' + f.lra + ' LU' : ''].filter(Boolean).map(esc).join(' · ')}</div></div></div>`).join('')}</div>${r.licenza ? `<p class="sub" style="margin:-8px 0 16px">${esc(r.licenza)}${r.fonte_url ? ` · <a href="${esc(r.fonte_url)}" target="_blank" rel="noopener">fonte ↗</a>` : ''}</p>` : ''}` : ''}
+    ${r.vinile.length ? `<h4>Sul tuo vinile</h4><div class="row" style="grid-auto-columns:150px">${r.vinile.map(v => {const d = byD.get(v.disco); return d ? `<button class="rc" data-d="${esc(d.id)}" data-push="1">${v.pos ? `<span class="badge">Lato ${esc(v.pos)}</span>` : ''}${cov(d.cover, d.artista, d.titolo)}<b>${esc(d.titolo)}</b><span class="a">${esc(fname(d.cartella))}</span></button>` : ''}).join('')}</div>` : ''}
+    ${Object.keys(r.listen).length ? `<h4>Ascolta</h4><div class="links">${lk(r.listen)}</div>` : ''}
+    ${Object.keys(r.buy).length && cs(r) !== 'lib' ? `<h4>Compra</h4><div class="links">${lk(r.buy)}</div>` : ''}</div></div>`;
+}
+
+function wantSheet(w) {
+  return `<div class="sheet">${X}<div class="dk"><div class="deck in">${deck(w.cover, w.artista, w.titolo)}</div></div><div>${backBtn()}
+    <p class="k">Nei desideri${w.aggiunto ? ' dal ' + esc(dmy(w.aggiunto + 'T12:00')) : ''}</p><h2>${esc(w.titolo)}</h2><p class="ar">${esc(w.artista)}</p>${tagChips(w)}
+    <dl class="facts"><div><dt>Etichetta</dt><dd>${esc(w.etichetta || '—')}</dd></div><div><dt>Catalogo</dt><dd style="font-family:var(--mono);font-size:14px">${esc(w.cat || '—')}</dd></div><div><dt>Formato</dt><dd>${esc(w.formato || '—')}</dd></div></dl>
+    ${w.note ? `<p class="why">${esc(w.note)}</p>` : ''}
+    <h4>Cercalo</h4>${links([['Copie in vendita su Discogs', `https://www.discogs.com/sell/release/${encodeURIComponent(w.id)}`], ['Apri su Discogs', `https://www.discogs.com/release/${encodeURIComponent(w.id)}`]])}
+    <h4>Ascolta</h4>${links(listen(w))}</div></div>`;
+}
+
+function artistSheet(a) {
+  const ds = discsOf(a.id).sort((x, y) => (x.anno || 9999) - (y.anno || 9999));
+  const yy = ds.map(d => d.anno).filter(Boolean);
+  return `<div class="sheet one">${X}<div>${backBtn()}<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:center;margin-bottom:22px"><div class="art">${a.foto ? im(a.foto, 'cv') : `<div class="cv ph" style="--h:${hue(a.nome)}"><span>${esc(a.nome.charAt(0))}</span></div>`}</div>
+    <div><p class="k">Artista</p><h2>${esc(a.nome)}</h2><p class="sub">${ds.length} dischi nella collezione${yy.length ? yy[0] === yy.at(-1) ? ', del ' + yy[0] : `, dal ${yy[0]} al ${yy.at(-1)}` : ''}.</p></div></div>
+    <div class="setg">${ds.map(d => card(d, d.anno ? String(d.anno) : '').replace('class="rc"', 'class="rc" data-push="1"')).join('')}</div>
+    ${links([['Apri su Discogs', `https://www.discogs.com/artist/${a.id}`]])}</div></div>`;
+}
+
+function listSheet(l) {
+  if (!l) return `<div class="sheet one">${X}<div><h2>Lista non trovata</h2><p class="sub">Forse è stata eliminata.</p></div></div>`;
+  const ds = (l.dischi || []).map(id => byD.get(id)).filter(Boolean);
+  const ed = own && DB;
+  return `<div class="sheet one">${X}<div>${backBtn()}<p class="k">Lista · ${ds.length} dischi${l.agg ? ' · aggiornata il ' + esc(dmy(l.agg)) : ''}</p>
+    ${ed ? `<div class="addl"><input class="in" id="ln-t" value="${esc(l.nome)}" aria-label="Nome della lista" maxlength="80" style="flex:1 1 220px;font-size:20px;font-weight:600"><button class="btn sm" id="ln-save" data-id="${esc(l.id)}">Rinomina</button><span class="ok" id="ln-ok"></span></div>` : `<h2>${esc(l.nome)}</h2>`}
+    ${ds.length ? `<div class="setg">${ds.map(d => `<div class="cell">${ed ? `<button class="rm" data-rm="${esc(d.id)}" data-id="${esc(l.id)}" aria-label="Togli ${esc(d.titolo)} dalla lista">${XI}</button>` : ''}${card(d).replace('class="rc"', 'class="rc" data-push="1"')}</div>`).join('')}</div>` : `<p class="empty">Lista vuota. ${ed ? 'Apri un disco e usa «Aggiungi a una lista».' : ''}</p>`}
+    ${ed ? `<div class="btns" style="margin-top:10px"><button class="btn" id="ld-go" data-id="${esc(l.id)}">Elimina la lista</button></div>` : ''}</div></div>`;
+}
+
+function moodSheet() {
+  const pool = D.filter(d => moodOf(d, st.mood));
+  const set = st.set.map(id => byD.get(id)).filter(Boolean);
+  const secs = set.reduce((a, d) => a + dsec(d), 0);
+  return `<div class="sheet one">${X}<div><p class="k">Dalla cassa</p><h2>Set per umore</h2><p class="sub">Scegli l'umore e quanti dischi: pesco un set da ascoltare di fila. L'umore è dedotto da generi e stili Discogs, quindi è indicativo.</p>
+    <div class="chips wr" style="margin-top:16px">${Object.entries(MOODS).map(([k, m]) => `<button class="chip" data-mood="${k}" aria-pressed="${st.mood === k}">${m.n}<small>${D.filter(d => moodOf(d, k)).length}</small></button>`).join('')}</div>
+    <div class="range"><label for="m-n">Quanti dischi</label><input type="range" id="m-n" min="1" max="6" value="${st.mn}"><b id="m-nl">${st.mn} ${st.mn == 1 ? 'disco' : 'dischi'}</b></div>
+    <div class="btns"><button class="btn pri" id="m-go" ${pool.length ? '' : 'disabled'}>${set.length ? 'Pesca di nuovo' : 'Pesca il set'}</button>${set.length && own && DB ? '<button class="btn" id="m-save">Salva come lista</button><span class="ok" id="m-ok"></span>' : ''}</div>
+    ${set.length ? `<h4>${set.length} ${set.length === 1 ? 'disco' : 'dischi'}<small>circa ${hm(secs)} di ascolto</small></h4>
+      <div class="setg">${set.map((d, i) => `<div>${card(d, String(i + 1)).replace('class="rc"', 'class="rc" data-push="1"')}<button class="cbtn" data-swap="${i}">↻ Cambia</button></div>`).join('')}</div>` : ''}</div></div>`;
+}
+
+function scanSheet() {
+  return `<div class="sheet one">${X}<div><p class="k">Riconosci</p><h2>Che disco è?</h2><p class="sub">Fotografa la copertina, il retro, l'etichetta o il codice a barre. Claude legge la foto e io la cerco nella collezione e nei desideri.</p>
+    <label class="drop"><input type="file" id="sc-f" accept="image/*" hidden><b>Scatta o scegli una foto</b><span class="sub">Dal telefono si apre la fotocamera o la libreria.</span></label>
+    <div id="sc-out"></div></div></div>`;
+}
+
+function newListSheet() {
+  return `<div class="sheet one">${X}<div><p class="k">Liste</p><h2>Nuova lista</h2><p class="sub">Dai un nome alla raccolta; poi aggiungi i dischi dalle loro schede.</p>
+    <form id="nl-form" class="addl" style="margin-top:16px"><input class="in" id="nl-n" placeholder="Per esempio: Domenica mattina" maxlength="80" required style="flex:1 1 240px"><button class="btn pri" type="submit">Crea la lista</button></form><p class="ok" id="nl-ok"></p></div></div>`;
+}
+
+const backBtn = () => stack.length > 1 ? `<button class="btn back" id="sh-back">${AR(-1)} Indietro</button>` : '';
+function openSheet(kind, id, push) {
+  if (!push) stack = [];
+  stack.push([kind, id]);
+  if (kind === 'd') sheetTab = 'album';
+  showTop(false, push ? 'fwd' : '');
+}
+function closeSheet() {
+  const dlg = $('#sheet');
+  if (!dlg.open || dlg.classList.contains('out')) return;
+  if (RM.matches) {dlg.close(); return}
+  dlg.classList.add('out');
+  setTimeout(() => {dlg.classList.remove('out'); dlg.style.transform = dlg.style.transition = ''; dlg.close()}, 230);
+}
+function showTop(keepScroll, dir) {
+  const dlg = $('#sheet'), [kind, id] = stack.at(-1) || [];
+  if (!kind) return;
+  const sc = dlg.scrollTop;
+  dlg.innerHTML = kind === 'd' ? recSheet(byD.get(id)) : kind === 'c' ? canonSheet(byC.get(id)) : kind === 'w' ? wantSheet(byW.get(id)) : kind === 'a' ? artistSheet(byA.get(+id))
+    : kind === 'l' ? listSheet(LS.find(l => l.id === id)) : kind === 'm' ? moodSheet() : kind === 's' ? scanSheet() : newListSheet();
+  sync();
+  if (dir && dlg.open && !RM.matches) dlg.firstElementChild?.classList.add(dir);
+  if (!dlg.open) {dlg.classList.remove('out'); dlg.style.transform = ''; dlg.showModal()}
+  dlg.scrollTop = keepScroll ? sc : 0;
+  hyd(dlg);
+}
+// Aggiorna la scheda aperta quando arrivano dati dal database, senza toccare un campo che si sta scrivendo
+function refreshSheet(kinds) {
+  const dlg = $('#sheet'), top = stack.at(-1);
+  if (!dlg.open || !top || !kinds.includes(top[0])) return;
+  if (dlg.contains(document.activeElement) && document.activeElement.matches('input,textarea,select')) return;
+  if ($('#story-go')?.disabled) return;
+  showTop(true);
+}
+
+// ================= DATABASE: liste, note, storie, valore =================
+const flash = (sel, t) => {const e = $(sel); if (e) {e.textContent = t; setTimeout(() => {if (e.isConnected && e.textContent === t) e.textContent = ''}, 2500)}};
+const dbErr = e => e && e.code === 'quota_exceeded' ? 'Spazio del database esaurito.' : 'Non riesco a salvare adesso: riprova.';
+async function addToList(did) {
+  const sel = $('#al-s').value;
+  try {
+    if (sel === '__new') {
+      const nome = $('#al-n').value.trim(); if (!nome) {$('#al-n').focus(); return}
+      await DB.collection('liste').add({nome, dischi: [did], agg: Date.now()});
+    } else if (sel) {
+      const l = LS.find(x => x.id === sel); if (!l) return;
+      await DB.collection('liste').doc(sel).set({nome: l.nome, dischi: [...new Set([...(l.dischi || []), did])], agg: Date.now()});
+    } else return;
+    flash('#al-ok', 'Aggiunto');
+  } catch (e) {flash('#al-ok', dbErr(e))}
+}
+async function story(id) {
+  const d = byD.get(id), b = $('#story-go'), t = $('#story-t');
+  if (!d || !SM || !b) return;
+  b.disabled = true; b.textContent = 'Scrivo…'; t.hidden = false; t.textContent = '';
+  const prompt = `Scrivi in italiano la "storia" di questo disco per la scheda di una collezione di vinili: due paragrafi brevi, al massimo 130 parole in tutto. Racconta come e quando è nato, chi ci ha lavorato se lo sai, come fu accolto e perché conta, con un dettaglio concreto sul suono. Scrivi solo fatti di cui sei sicuro: se di questa edizione sai poco, parla dell'artista e del periodo e dillo con semplicità. Niente titolo, niente elenchi, niente markdown, niente frasi promozionali.
+
+Disco:
+Artista: ${d.artista}
+Titolo: ${d.titolo}
+Anno: ${d.anno || 'sconosciuto'}${d.uscita ? ' (uscita ' + d.uscita + ')' : ''}
+Etichetta: ${d.etichetta} · catalogo ${d.cat}
+Paese: ${d.paese || 'sconosciuto'} · formato: ${d.formato}
+Generi e stili: ${[...d.generi, ...d.stili].join(', ') || 'non indicati'}
+Tracce: ${d.tracce.slice(0, 24).map(x => x.p + ' ' + x.t).join('; ') || 'non indicate'}`;
+  try {
+    const r = await SM(prompt, {onText: ({text}) => {t.textContent = text}});
+    const txt = (r.text || '').trim();
+    t.textContent = txt;
+    if (own && DB && txt) {await DB.collection('storie').doc(id).set({testo: txt, agg: Date.now()}); SR[id] = {testo: txt, agg: Date.now()}; showTop(true)}
+    else {b.remove(); const n = $('#story-n'); if (n) n.textContent = 'Scritta da Claude adesso: può contenere imprecisioni. Non viene salvata.'}
+  } catch (e) {
+    t.textContent = e && e.code === 'rate_limited' ? 'Troppe richieste a Claude: riprova tra qualche minuto.' : e && e.code === 'not_granted' ? 'Claude non è disponibile in questa vista.' : 'Non riesco a scrivere la storia adesso.';
+    b.disabled = false; b.textContent = 'Riprova';
+  }
+}
+async function scan(file) {
+  const out = $('#sc-out');
+  let blob = file;
+  try {
+    const bm = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+    c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .86)) || file;
+  } catch {}
+  out.innerHTML = `<div class="scp"><img id="sc-img" alt="La foto caricata"><div><p class="got" id="sc-st">Claude sta leggendo la foto…</p></div></div><div id="sc-res"></div>`;
+  $('#sc-img').src = URL.createObjectURL(blob);
+  const prompt = `La foto mostra un disco (copertina, retro, etichetta del vinile o codice a barre). Leggi cosa c'è scritto e riconosci il disco. Rispondi SOLO con un oggetto JSON, senza testo intorno:
+{"artista":"","titolo":"","anno":0,"etichetta":"","catalogo":"","barcode":"","sicurezza":"alta|media|bassa"}
+Lascia vuoti i campi che non leggi o non sai. Il codice a barre solo con le cifre. Non inventare.`;
+  try {
+    const r = await SM(prompt, {images: [blob]});
+    const m = /\{[\s\S]*\}/.exec(r.text || ''); const j = m ? JSON.parse(m[0]) : {};
+    if (!j.artista && !j.titolo && !j.barcode && !j.catalogo) {$('#sc-st').textContent = 'Non riesco a riconoscere il disco da questa foto. Prova con la copertina dritta e ben illuminata, o con il codice a barre.'; return}
+    const bc = String(j.barcode || '').replace(/\D/g, ''), cat = catn(j.catalogo);
+    const score = x => (bc.length >= 8 && (x.bc || []).includes(bc) ? 3 : 0) + (cat.length >= 3 && catn(x.cat) === cat ? 1.5 : 0) + tsim(j.artista, x.artista) + tsim(j.titolo, x.titolo) * 1.2;
+    const rank = arr => arr.map(x => [score(x), x]).filter(([s]) => s >= 1.4).sort((a, b) => b[0] - a[0]).slice(0, 4).map(r => r[1]);
+    const mine = rank(D), wish = rank(W);
+    $('#sc-st').innerHTML = `${esc(j.artista || '?')} — ${esc(j.titolo || '?')}<span class="sub small" style="display:block;font-weight:400">${[j.anno || '', j.etichetta, j.catalogo, j.barcode ? 'codice ' + j.barcode : ''].filter(Boolean).map(esc).join(' · ')}${j.sicurezza ? ' · lettura ' + esc(j.sicurezza) : ''}</span>`;
+    const q = encodeURIComponent(`${j.artista || ''} ${j.titolo || ''}`.trim());
+    $('#sc-res').innerHTML = mine.length ? `<h4>Ce l'hai già</h4><div class="setg">${mine.map(d => card(d, d.anno ? String(d.anno) : '').replace('class="rc"', 'class="rc" data-push="1"')).join('')}</div>`
+      : wish.length ? `<h4>È nei tuoi desideri</h4><div class="setg">${wish.map(w => wcard(w).replace('class="rc"', 'class="rc" data-push="1"')).join('')}</div>`
+      : `<h4>Non è nella collezione né nei desideri</h4>${links([['Cerca su Discogs', `https://www.discogs.com/search/?q=${q}&type=release`], ...listen({artista: j.artista || '', titolo: j.titolo || ''})])}`;
+  } catch (e) {
+    $('#sc-st').textContent = e && e.code === 'rate_limited' ? 'Troppe richieste a Claude: riprova tra qualche minuto.' : 'Non riesco a leggere la foto adesso. Riprova.';
+  }
+}
+
+const use = n => window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+function initClaude() {
+  use('sample').then(async s => {
+    SM = s;
+    if (!SM) return;
+    try {smImages = !!(await SM.limits?.())?.images} catch {smImages = false}
+    $('#scan-btn').hidden = !smImages;
+    refreshSheet(['d']);
+  });
+  Promise.all([use('user'), use('db')]).then(async ([u, db]) => {
+    try {own = !!(await u?.isOwner?.())} catch {own = false}
+    DB = db;
+    if (!DB) {renderLists(); return}
+    const off = () => {};
+    DB.collection('liste').onSnapshot(s => {LS = s.docs.map(x => ({id: x.id, ...x.data()})).sort((a, b) => IT.compare(a.nome || '', b.nome || '')); renderLists(); refreshSheet(['l', 'd'])}, off);
+    DB.collection('note').onSnapshot(s => {NT = Object.fromEntries(s.docs.map(x => [x.id, String(x.data().testo || '')])); refreshSheet(['d'])}, off);
+    DB.collection('storie').onSnapshot(s => {SR = Object.fromEntries(s.docs.map(x => [x.id, {testo: String(x.data().testo || ''), agg: x.data().agg}])); refreshSheet(['d'])}, off);
+    if (own) DB.doc('privato/valore').onSnapshot(s => {VAL = s.exists ? s.data() : null; renderStats(); refreshSheet(['d'])}, off);
+    renderLists();
+  });
+}
+
+// ================= LETTORE (canone) =================
+const au = new Audio();
+let cur = null, plBase = '';
+function play(id, i) {
+  const r = byC.get(id), f = r.files[i];
+  if (cur && cur.id === id && cur.i === i) {au.paused ? au.play().catch(() => {}) : au.pause(); return}
+  cur = {id, i};
+  au.src = f.src;
+  au.play().catch(() => {});
+  $('#pl-t').textContent = `${r.titolo}${r.files.length > 1 ? ` (${i + 1}/${r.files.length})` : ''}`;
+  plBase = [r.artista, f.lufs != null ? f.lufs + ' LUFS' : ''].filter(Boolean).join(' · ');
+  $('#pl-m').textContent = plBase;
+  $('#pl-lb').innerHTML = r.cover ? im(r.cover) : '';
+  $('#player').hidden = false;
+}
+const sync = () => {const on = !au.paused; $('#player').classList.toggle('on', on); $('#pl-pp').innerHTML = on ? PAUSE : PLAY; $('#pl-pp').setAttribute('aria-label', on ? 'Pausa' : 'Riproduci');
+  document.querySelectorAll('[data-play]').forEach(b => {const me = on && cur && cur.id === b.dataset.play && cur.i === +b.dataset.i; b.innerHTML = me ? PAUSE : PLAY; b.setAttribute('aria-label', me ? 'Pausa' : 'Ascolta')})};
+au.addEventListener('play', sync); au.addEventListener('pause', sync); au.addEventListener('ended', sync);
+au.addEventListener('timeupdate', () => {if (au.duration) {$('#pl-r').value = au.currentTime / au.duration * 1000; $('#pl-m').textContent = `${dur(au.currentTime) || '0:00'} / ${dur(au.duration)} · ${plBase}`}});
+$('#pl-r').addEventListener('input', e => {if (au.duration) au.currentTime = e.target.value / 1000 * au.duration});
+$('#pl-pp').addEventListener('click', () => au.paused ? au.play().catch(() => {}) : au.pause());
+$('#pl-x').addEventListener('click', () => {au.pause(); $('#player').hidden = true; cur = null});
+
+// ================= EVENTI =================
+const drawSet = () => {const pool = shuffle(D.filter(d => moodOf(d, st.mood))); st.set = pool.slice(0, st.mn).map(d => d.id)};
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,a');
+  if (!t) {if (e.target === $('#sheet')) closeSheet(); return}
+  const ds = t.dataset, open = $('#sheet').open;
+  if (ds.d) openSheet('d', ds.d, !!ds.push && open);
+  else if (ds.c) openSheet('c', ds.c, !!ds.push && open);
+  else if (ds.w) openSheet('w', ds.w, !!ds.push && open);
+  else if (ds.a) openSheet('a', ds.a, !!ds.push && open);
+  else if (ds.l) openSheet('l', ds.l, !!ds.push && open);
+  else if (ds.play) play(ds.play, +ds.i);
+  else if (ds.stab) {sheetTab = ds.stab; showTop(true)}
+  else if (ds.folder) {st.folder = ds.folder; renderGrid(); if (t.classList.contains('fd')) $('#tutti').scrollIntoView({behavior: 'smooth'})}
+  else if (ds.tag) {st.q = ds.tag; st.folder = 'Tutte'; $('#q').value = ds.tag; renderGrid(); $('#tutti').scrollIntoView({behavior: 'smooth'})}
+  else if (ds.view) {st.view = ds.view; store.set('view', st.view); renderGrid()}
+  else if (ds.sc) {const r = $('#' + ds.sc); r.scrollBy({left: +ds.dir * r.clientWidth * .85, behavior: 'smooth'})}
+  else if (ds.cst) {st.cstat = ds.cst; renderCList()}
+  else if (ds.gen) {st.genre = ds.gen; renderCList()}
+  else if (ds.mode) {E.mode = ds.mode; store.set('mode', E.mode); buildCrate(true)}
+  else if (ds.az) {jump(ds.az); $('#stage').focus({preventScroll: true})}
+  else if (ds.mood) {st.mood = ds.mood; store.set('mood', st.mood); if (st.set.length) drawSet(); showTop(true)}
+  else if (ds.swap) {const pool = D.filter(d => moodOf(d, st.mood) && !st.set.includes(d.id)); if (pool.length) {st.set[+ds.swap] = pool[Math.floor(Math.random() * pool.length)].id; showTop(true)}}
+  else if (ds.rm) {const l = LS.find(x => x.id === ds.id); if (l) {try {await DB.collection('liste').doc(l.id).set({nome: l.nome, dischi: (l.dischi || []).filter(x => x !== ds.rm), agg: Date.now()})} catch {}}}
+  else if (t.id === 'reroll') {const w = D.filter(d => d.cover); renderShelf(w[Math.floor(Math.random() * w.length)])}
+  else if (t.id === 'cx-prev') go(E.tgt - 1);
+  else if (t.id === 'cx-next') go(E.tgt + 1);
+  else if (t.id === 'mood-btn') openSheet('m', '');
+  else if (t.id === 'm-go') {drawSet(); showTop(true)}
+  else if (t.id === 'm-save') {const set = st.set.filter(id => byD.has(id)); try {await DB.collection('liste').add({nome: `Set ${MOODS[st.mood].n.toLowerCase()} del ${dmy(Date.now(), {day: 'numeric', month: 'long'})}`, dischi: set, agg: Date.now()}); flash('#m-ok', 'Salvato tra le liste')} catch (er) {flash('#m-ok', dbErr(er))}}
+  else if (t.id === 'scan-btn') openSheet('s', '');
+  else if (t.id === 'nl-open') openSheet('n', '');
+  else if (t.id === 'al-go') addToList(ds.id);
+  else if (t.id === 'story-go') story(ds.id);
+  else if (t.id === 'note-save') {const v = $('#note-t').value.trim(); t.disabled = true; try {const ref = DB.collection('note').doc(ds.id); v ? await ref.set({testo: v, agg: Date.now()}) : await ref.delete(); flash('#note-ok', v ? 'Nota salvata' : 'Nota cancellata')} catch (er) {flash('#note-ok', dbErr(er))} t.disabled = false}
+  else if (t.id === 'ln-save') {const v = $('#ln-t').value.trim(), l = LS.find(x => x.id === ds.id); if (v && l) {try {await DB.collection('liste').doc(l.id).set({nome: v, dischi: l.dischi || [], agg: Date.now()}); flash('#ln-ok', 'Rinominata')} catch (er) {flash('#ln-ok', dbErr(er))}}}
+  else if (t.id === 'ld-go') {if (t.dataset.sure) {try {await DB.collection('liste').doc(ds.id).delete(); closeSheet()} catch (er) {t.textContent = dbErr(er)}} else {t.dataset.sure = 1; t.textContent = 'Tocca di nuovo per eliminarla'; t.classList.add('pri')}}
+  else if (t.id === 'sh-x') closeSheet();
+  else if (t.id === 'sh-back') {stack.pop(); if (stack.at(-1)?.[0] === 'd') sheetTab = 'album'; showTop(false, 'bwd')}
+  else if (t.id === 'imm-go') immersive(true);
+  else if (t.id === 'imm-x') immersive(false);
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'nl-form') return;
+  e.preventDefault();
+  const nome = $('#nl-n').value.trim(); if (!nome || !DB) return;
+  try {const ref = await DB.collection('liste').add({nome, dischi: [], agg: Date.now()}); stack = []; openSheet('l', ref.id)} catch (er) {flash('#nl-ok', dbErr(er))}
+});
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'q') {st.q = e.target.value; renderGrid()}
+  if (id === 'cq') {st.cq = e.target.value; renderCList()}
+  if (id === 'xq') {st.xq = e.target.value; buildCrate()}
+  if (id === 'm-n') {st.mn = +e.target.value; store.set('mn', st.mn); $('#m-nl').textContent = `${st.mn} ${st.mn === 1 ? 'disco' : 'dischi'}`}
+});
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if (id === 'sort') {st.sort = e.target.value; store.set('sort', st.sort); renderGrid()}
+  if (id === 'xf') {st.xf = e.target.value; buildCrate()}
+  if (id === 'm-n' && st.set.length) {drawSet(); showTop(true)}
+  if (id === 'al-s') {$('#al-n').hidden = e.target.value !== '__new'; if (e.target.value === '__new') $('#al-n').focus()}
+  if (id === 'sc-f' && e.target.files[0]) scan(e.target.files[0]);
+});
+document.addEventListener('keydown', e => {
+  const r = e.target.closest && e.target.closest('.row');
+  if (r && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {e.preventDefault(); r.scrollBy({left: (e.key === 'ArrowRight' ? 1 : -1) * r.clientWidth * .85, behavior: 'smooth'})}
+});
+$('#sheet').addEventListener('close', () => {stack = []});
+$('#sheet').addEventListener('cancel', e => {e.preventDefault(); closeSheet()});
+// Sul telefono la scheda si chiude trascinandola verso il basso
+{
+  const dl = $('#sheet');
+  let sy = null, dy = 0;
+  dl.addEventListener('touchstart', e => {sy = dl.scrollTop <= 0 && !e.target.closest('input,textarea,select,.row,.chips,.seg') ? e.touches[0].clientY : null; dy = 0}, {passive: true});
+  dl.addEventListener('touchmove', e => {
+    if (sy === null) return;
+    dy = e.touches[0].clientY - sy;
+    if (dy > 0 && dl.scrollTop <= 0) {e.preventDefault(); dl.style.transition = 'none'; dl.style.transform = `translateY(${dy}px)`}
+    else if (dy < 0) {sy = null; dl.style.transform = ''}
+  }, {passive: false});
+  dl.addEventListener('touchend', () => {
+    if (sy === null) return; sy = null;
+    if (dy > 110) closeSheet(); else {dl.style.transition = 'transform .3s cubic-bezier(.2,.85,.25,1)'; dl.style.transform = ''}
+  });
+}
+
+const VIEWS = ['scaffale', 'cassa', 'canone', 'numeri'];
+let booted = false;
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scaffale';
+  const run = () => {
+    document.body.dataset.v = v;
+    VIEWS.forEach(x => {const el = $('#v-' + x); el.hidden = x !== v; el.classList.toggle('in', x === v && booted && !document.startViewTransition); $(`[data-tab="${x}"]`).toggleAttribute('aria-current', x === v); if (x === v) $(`[data-tab="${x}"]`).setAttribute('aria-current', 'page')});
+    if ($('#sheet').open) $('#sheet').close();
+    if (v !== 'cassa') document.body.classList.remove('imm');
+    window.scrollTo(0, 0);
+    if (v === 'cassa') {measure(); draw()}
+  };
+  if (booted && document.startViewTransition && !RM.matches) {const t = document.startViewTransition(run); t.ready.catch(() => {}); t.finished.catch(() => {})} else run();
+  booted = true;
+}
+window.addEventListener('hashchange', route);
+
+fetch('data.json').then(r => {if (!r.ok) throw new Error('data.json'); return r.json()})
+  .then(j => {
+    D = j.dischi; C = j.brani; W = j.desideri || []; A = j.artisti || []; AT = j.atlanti || {};
+    D.forEach(x => byD.set(x.id, x)); C.forEach(x => byC.set(x.id, x)); W.forEach(x => byW.set(x.id, x)); A.forEach(x => byA.set(x.id, x));
+    renderShelf(); renderCassa(); renderCanon(); renderStats(); route();
+    initClaude();
+  })
+  .catch(err => {$('#v-scaffale').innerHTML = `<p class="load">Non riesco a leggere i dati (${esc(err.message)}). Ricarica la pagina.</p>`});
+}
+</script>
+</body>
+</html>
