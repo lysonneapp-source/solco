@@ -109,8 +109,8 @@ h2{font-size:clamp(22px,2.6vw,28px)}
 .fd b{font-size:19px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd span{color:var(--mut);font-size:14px}
 .tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
 .search{flex:1 1 240px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 18px;font-size:16px}
-select,.in{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;font-size:16px}
-.in{border-radius:12px}
+select,input.in{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;font-size:16px}
+input.in{border-radius:12px}
 textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;font-size:16px;line-height:1.5;resize:vertical}
 .chips{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:2px}
 .chips.wr{flex-wrap:wrap;overflow:visible}
@@ -349,6 +349,74 @@ body.app .stage[data-mode=pila]{height:clamp(360px,calc(100svh - 332px - var(--s
 body.app dialog{max-height:calc(100svh - var(--st) - 10px)}
 body.app .sheet{padding-bottom:calc(28px + var(--sb))}
 }
+/* Rifiniture: superfici piene senza bordi, tasselli e pillole come in un'app nativa */
+:root{--line:#272624;--card:#1a1a18;--card2:#252523}
+nav.tabs{border:0}
+.ib,.nv button{border:0;background:var(--card2);transition:background .2s,transform .15s}
+.ib:hover,.nv button:hover{background:#31302d}
+.ib:active,.btn:active,.chip:active,.pl2:active{transform:scale(.94)}
+.btn{border:0;background:var(--card2);transition:background .2s,transform .15s}
+.btn:hover{border:0;background:#31302d}
+.btn.pri{background:var(--ink);color:#121211}.btn.pri:hover{filter:none;background:#fff}
+.search{border:0;background:var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239e9c94' stroke-width='2.2'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20 20'/%3E%3C/svg%3E") no-repeat 15px 50%/17px;padding-left:40px}
+.search::placeholder{color:#7d7b74}
+select,input.in,textarea{border:0;background-color:var(--card2)}
+.chip{border:0;background:var(--card2)}
+span.chip{background:none;box-shadow:inset 0 0 0 1px #3b3a36;min-height:28px;padding:0 11px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.seg{border:0;background:var(--card2)}
+.fd{border:0;transition:box-shadow .2s,transform .15s}.fd:active{transform:scale(.97)}
+.fd:hover,.fd[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.fd.new{border:1.5px dashed #3b3a36}
+.vid,.fl,.pnl,.links a{border:0}.links a{background:var(--card2)}
+.vid:hover,.links a:hover{background:#2b2b28}
+.circ{border:0;background:radial-gradient(circle at 50% 30%,#242422,#151514 72%)}
+.circ.val{background:var(--ink)}
+.badge{font-size:12px;padding:2px 8px;letter-spacing:.01em}
+.art .cnt{display:inline-flex;align-items:center;gap:4px;font:500 12px var(--mono)}
+/* Scheda: tre pillole larghe, tracce con il tassello della posizione */
+.tabs-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:none;padding:0;width:100%;margin:6px 0 4px}
+.tabs-s button{min-height:44px;background:var(--card);color:var(--ink);font-weight:500;font-size:15px;transition:background .25s,color .25s}
+.tabs-s button[aria-selected=true]{background:var(--ink);color:#121211}
+.thd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 6px}.thd h4{margin:0;font-size:17px;font-weight:600}
+.pl2{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:inset 0 0 0 1px #3b3a36;border-radius:999px;padding:6px 10px 6px 13px;font-size:13.5px;white-space:nowrap;transition:transform .15s}
+.pl2:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tl{border-top:0;margin:4px 0 6px}
+.tl li{border:0;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;padding:5px 0}
+.tl .p{width:44px;height:44px;border-radius:11px;background:var(--card);display:grid;place-items:center;color:var(--ink);font-size:12px;overflow:hidden}
+.tl li.on{background:none}.tl li.on .p{background:var(--acc);color:#fff}
+.tt{min-width:0}.tt b{display:block;font-weight:500;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt .cbtn{font-size:12.5px}
+.tl .yr{font-size:12.5px}
+#vid-h{scroll-margin-top:16px}
+.sheet h4{font-size:17px;font-weight:600;margin:26px 0 10px}.sheet h4 small{font-size:14px}
+.vid{grid-template-columns:44px minmax(0,1fr);background:none;padding:4px 0}.vid:hover{background:none}.vid:hover b{text-decoration:underline}
+.vid .vp{width:44px;height:44px;border-radius:11px;background:var(--card2)}.vid .vp svg{width:15px;height:15px}
+/* Cassa: divisori con la lettera in tondo e la copertina sfocata dietro, indice A–Z sottolineato */
+.dv .cf{background:#1c1b19}
+.dv .bl{position:absolute;inset:-12%;filter:blur(26px) saturate(1.25);opacity:.55}
+.dv .bl img{width:100%;height:100%;object-fit:cover}
+.dv .cf b,.dv .cf span{position:relative}
+.dv .cf b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:700;letter-spacing:-.02em}
+.dv .cf span{color:#d8d5cc;font-size:15px}
+.az button{color:var(--mut)}
+.az button[aria-current=true]{background:linear-gradient(var(--ink),var(--ink)) no-repeat 50% calc(100% - 2px)/11px 2px;color:var(--ink);font-weight:700}
+.cx-cap .ct b{font-weight:600}
+.cx-cap .ct .nn{opacity:.6}
+#mood-btn{gap:8px}
+@media(max-width:760px){
+nav.tabs{left:22px;right:22px;padding:6px;background:color-mix(in srgb,#252523 90%,transparent);box-shadow:0 16px 36px -10px #000,inset 0 0 0 1px #ffffff0a}
+nav.tabs a{font-size:0;gap:0;min-height:52px;color:#c9c6bd}
+nav.tabs a svg{width:25px;height:25px}
+nav.tabs a[aria-current=page]{background:#121211;color:var(--acc)}
+.rs .sub{display:none}
+.sec h2{font-size:21px;font-weight:600}
+.sh{margin-bottom:12px}
+.cx-tools .search{padding-left:38px;background-position:13px 50%}
+#mood-btn{width:44px;padding:0;justify-content:center;border-radius:50%}#mood-btn span{display:none}
+.cx-cap #cx-prev,.cx-cap #cx-next{background:none;color:#6d6b65}
+.tabs-s button{padding:0}
+}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 </style>
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1320x2868.png">
@@ -406,6 +474,7 @@ let D = [], C = [], W = [], A = [], AT = {}, byD = new Map(), byC = new Map(), b
 let DB = null, SM = null, own = false, LS = [], NT = {}, SR = {}, VAL = null, smImages = false;
 const PLAY = '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M5 3l10 6-10 6z"/></svg>';
 const PAUSE = '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/></svg>';
+const VI = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="6" cy="6" r="5"/><circle cx="6" cy="6" r="1.4" fill="currentColor"/></svg>';
 const XI = '<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg>';
 const AR = d => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="${d < 0 ? 'M11 3L5 9l6 6' : 'M7 3l6 6-6 6'}"/></svg>`;
 const GR = ['M', 'NM', 'VG+', 'VG', 'G+', 'G', 'F', 'P'];
@@ -434,14 +503,14 @@ const hyd = root => root.querySelectorAll('img[data-at]:not([src])').forEach(im 
 new MutationObserver(ms => {for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) {if (n.matches('img[data-at]')) hyd(n.parentNode); else hyd(n)}}).observe(document.body, {childList: true, subtree: true});
 const im = (src, cls = '') => src.startsWith('@') ? `<img class="${cls}" data-at="${esc(src)}" alt="" draggable="false">` : `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false">`;
 const cov = (src, a, t, col) => src ? (col ? im(src, 'cv').replace('<img ', `<img style="background:${esc(col)}" `) : im(src, 'cv')) : `<div class="cv ph" style="--h:${hue(a + t)}"><span>${esc(t)}</span><small>${esc(a)}</small></div>`;
-const deck = (src, a, t) => `<div class="sl">${cov(src, a, t)}</div><div class="vw"><div class="vy"><div class="lb">${src ? im(src) : ''}</div></div></div>`;
+const deck = (src, a, t) => `<div class="sl">${cov(src, a, t)}</div><div class="vw"><div class="vy"><div class="lb">${src ? im(src) : ''}</div></div></div>`.replaceAll('loading="lazy"', 'loading="eager" fetchpriority="high"');
 const card = (d, badge) => `<button class="rc" data-d="${esc(d.id)}">${badge ? `<span class="badge">${esc(badge)}</span>` : ''}${cov(d.cover, d.artista, d.titolo, d.col)}<b>${esc(d.titolo)}</b><span class="a">${esc(d.artista)}</span></button>`;
 const wcard = (w, badge) => `<button class="rc" data-w="${esc(w.id)}">${badge ? `<span class="badge">${esc(badge)}</span>` : ''}${cov(w.cover, w.artista, w.titolo)}<b>${esc(w.titolo)}</b><span class="a">${esc(w.artista)}</span></button>`;
 const ccard = r => `<button class="rc" data-c="${esc(r.id)}">${cov(r.cover, r.artista, r.titolo)}<b>${esc(r.titolo)}</b><span class="a">${esc(r.artista)}</span></button>`;
 const cs = r => r.stato === 'in_libreria' ? 'lib' : r.vinile.length ? 'vin' : 'buy';
 const CSL = {lib: 'In libreria', vin: 'Sul tuo vinile', buy: 'Da comprare'};
 const pill = r => `<span class="pill p-${cs(r)}">${CSL[cs(r)]}</span>`;
-const rowSec = (id, title, sub, items, cls = '') => items.length ? `<section class="wrap sec"><div class="sh"><div><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</div><div class="nv"><button data-sc="${id}" data-dir="-1" aria-label="Indietro">${AR(-1)}</button><button data-sc="${id}" data-dir="1" aria-label="Avanti">${AR(1)}</button></div></div><div class="row ${cls}" id="${id}" tabindex="0">${items.join('')}</div></section>` : '';
+const rowSec = (id, title, sub, items, cls = '') => items.length ? `<section class="wrap sec rs"><div class="sh"><div><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</div><div class="nv"><button data-sc="${id}" data-dir="-1" aria-label="Indietro">${AR(-1)}</button><button data-sc="${id}" data-dir="1" aria-label="Avanti">${AR(1)}</button></div></div><div class="row ${cls}" id="${id}" tabindex="0">${items.join('')}</div></section>` : '';
 const pickOf = n => {let h = 0; for (const c of `${Y}-${today.getMonth()}-${today.getDate()}`) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h % n};
 const listen = d => {const q = encodeURIComponent(`${/^various/i.test(d.artista) ? '' : d.artista + ' '}${d.titolo}`);
   return [...(d.deezer ? [['Deezer', d.deezer]] : []), ['Spotify', `https://open.spotify.com/search/${q}`], ['Apple Music', `https://music.apple.com/it/search?term=${q}`], ['YouTube', `https://www.youtube.com/results?search_query=${q}`]]};
@@ -508,7 +577,7 @@ function renderShelf(pick) {
     <div class="folds">${folders.map(([f, n]) => `<button class="fd" data-folder="${esc(f)}" aria-pressed="${st.folder === f}"><span class="fan">${D.filter(x => x.cartella === f && x.cover).slice(0, 3).map(x => cov(x.cover, x.artista, x.titolo)).join('')}</span><span><b>${esc(fname(f))}</b><span>${n} dischi</span></span></button>`).join('')}</div></section>
   <div id="sec-liste"></div>
   ${rowSec('r-want', `Desideri<small>${W.length}</small>`, 'Dalla tua wantlist Discogs. Tocca un disco per cercarlo in vendita o ascoltarlo.', wants.map(w => wcard(w, w.anno ? String(w.anno) : '')))}
-  ${rowSec('r-art', 'Artisti', 'Chi torna più spesso nella collezione.', arts.map(a => `<button class="art" data-a="${a.id}">${a.foto ? im(a.foto, 'cv') : `<div class="cv ph" style="--h:${hue(a.nome)}"><span>${esc(a.nome.charAt(0))}</span></div>`}<b>${esc(a.nome)}</b><span class="a">${a.n} dischi</span></button>`), 'ar')}
+  ${rowSec('r-art', 'Artisti', 'Chi torna più spesso nella collezione.', arts.map(a => `<button class="art" data-a="${a.id}">${a.foto ? im(a.foto, 'cv') : `<div class="cv ph" style="--h:${hue(a.nome)}"><span>${esc(a.nome.charAt(0))}</span></div>`}<b>${esc(a.nome)}</b><span class="a cnt" aria-label="${a.n} dischi">${VI}${a.n}</span></button>`), 'ar')}
   ${rowSec('r-ann', `Compiono gli anni nel ${Y}`, 'Anniversari di uscita: tondi, o che cadono in questi giorni.', ann.map(a => card(a.d, a.lab)))}
   ${rowSec('r-new', 'Aggiunti di recente', '', recent.map(x => card(x, new Date(x.aggiunto + 'T12:00').toLocaleDateString('it-IT', {day: 'numeric', month: 'short', year: '2-digit'}))))}
   ${rowSec('r-can', 'Brani del canone sui tuoi dischi', `${withCanon.length} dischi contengono brani della Reference Library: da digitalizzare.`, withCanon.map(x => card(x, x.canone.length + (x.canone.length > 1 ? ' brani' : ' brano'))))}
@@ -559,8 +628,8 @@ function renderCassa() {
   const fs = ['Tutte', ...new Set(D.map(d => d.cartella))];
   $('#v-cassa').innerHTML = `
   <section class="wrap cx-top"><div><h1>La cassa</h1><p class="sub" id="cx-sub"></p></div>
-    <div class="cx-act"><button class="ib" id="imm-go" aria-label="A tutto schermo">${IMM}</button><button class="btn pri" id="mood-btn">Set per umore</button></div>
-    <div class="cx-tools"><input class="search" id="xq" type="search" placeholder="Cerca nella cassa" aria-label="Cerca nella cassa">
+    <div class="cx-act"><button class="ib" id="imm-go" aria-label="A tutto schermo">${IMM}</button><button class="btn pri" id="mood-btn" aria-label="Set per umore"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h3.5c2 0 3.2 1 4.5 3l1.5 2.5c1.2 2 2.5 3 4.5 3H20M4 17h3.5c1.3 0 2.3-.5 3.2-1.4M13.3 8.4c.9-.9 1.9-1.4 3.2-1.4H20M17.5 4.5 20 7l-2.5 2.5M17.5 13 20 15.5 17.5 18"/></svg><span>Set per umore</span></button></div>
+    <div class="cx-tools"><input class="search" id="xq" type="search" placeholder="Cerca" aria-label="Cerca nella cassa">
       <select id="xf" aria-label="Cartella">${fs.map(f => `<option value="${esc(f)}">${esc(f === 'Tutte' ? 'Tutte' : fname(f))}</option>`).join('')}</select>
       <div class="seg md" role="group" aria-label="Vista della cassa">${MODES.map(([k, l, ic]) => `<button data-mode="${k}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ic}</svg><span>${l}</span></button>`).join('')}</div>
 </div></section>
@@ -673,7 +742,7 @@ function mk(it, i) {
   el.style.width = el.style.height = E.S + 'px';
   if (it.div) {
     const p = it.div === '#' ? 0 : it.div.charCodeAt(0) - 64;
-    el.innerHTML = `<em class="tab" style="left:${4 + p % 9 * 9.5}%">${esc(it.div)}</em><div class="cf"><b>${esc(it.div)}</b><span>${it.n} ${it.n === 1 ? 'disco' : 'dischi'}</span><i class="sh"></i></div>`;
+    el.innerHTML = `<em class="tab" style="left:${4 + p % 9 * 9.5}%">${esc(it.div)}</em><div class="cf">${(n => n && n.cover ? `<div class="bl">${im(n.cover)}</div>` : '')(E.L[i + 1])}<b>${esc(it.div)}</b><span>${it.n} ${it.n === 1 ? 'disco' : 'dischi'}</span><i class="sh"></i></div>`;
     el.setAttribute('aria-label', `Divisore ${it.div}`);
   } else {
     const c = it.col || `hsl(${hue(it.artista + it.titolo)} 30% 40%)`;
@@ -752,7 +821,7 @@ function caption() {
   E.ci = i;
   if (!it) box.innerHTML = '<p class="sub">Nessun disco con questi filtri.</p>';
   else if (it.div) box.innerHTML = `<div><b>${esc(it.div)}</b><span class="m">${it.n} ${it.n === 1 ? 'disco' : 'dischi'}</span></div>`;
-  else box.innerHTML = `<button data-d="${esc(it.id)}"><b>${esc(it.titolo)}</b><span class="m">${esc(it.artista)}${it.anno ? ' · ' + it.anno : ''}</span><span class="nn">${E.ord.get(it.id)} / ${E.N}</span></button>`;
+  else box.innerHTML = `<button data-d="${esc(it.id)}"><b>${esc(it.artista)}</b><span class="m">${esc(it.titolo)}${it.anno ? ' · ' + it.anno : ''}</span><span class="nn">${E.ord.get(it.id)} / ${E.N}</span></button>`;
   const l = it ? it.div || ini(it) : '';
   document.querySelectorAll('#az button').forEach(b => b.setAttribute('aria-current', b.dataset.az === l));
 }
@@ -850,9 +919,10 @@ function recSheet(d) {
     const loose = d.canone.filter(b => !b.pos || !d.tracce.some(t => t.p === b.pos));
     const tot = d.tracce.reduce((a, t) => a + tsec(t.d), 0);
     const sr = SR[d.id];
-    body = `${d.tracce.length ? `<h4>${d.tracce.length} tracce${tot ? `<small>${hm(tot)}</small>` : ''}</h4><ol class="tl">${d.tracce.map(t => {const c = onPos.get(t.p); return `<li class="${c ? 'on' : ''}"><span class="p">${esc(t.p)}</span><span>${esc(t.t)}</span>${c ? `<button class="cbtn" data-c="${esc(c.id)}" data-push="1">Canone ${esc(c.id)} →</button>` : `<span class="n yr">${esc(t.d)}</span>`}</li>`}).join('')}</ol>` : ''}
+    const nv = (d.video || []).length;
+    body = `${d.tracce.length ? `<div class="thd"><h4>${d.tracce.length} ${d.tracce.length === 1 ? 'traccia' : 'tracce'}${tot ? `<small>${hm(tot)}</small>` : ''}</h4>${nv ? `<button class="pl2" id="to-vid">${nv} video ${AR(1).replace(/18/g, '13')}</button>` : ''}</div><ol class="tl">${d.tracce.map(t => {const c = onPos.get(t.p); return `<li class="${c ? 'on' : ''}"><span class="p">${esc(t.p || '·')}</span><span class="tt"><b>${esc(t.t)}</b>${c ? `<button class="cbtn" data-c="${esc(c.id)}" data-push="1">Nel canone · ${esc(c.id)} →</button>` : `<small>${esc(d.artista)}</small>`}</span><span class="n yr">${esc(t.d)}</span></li>`}).join('')}</ol>` : ''}
       ${loose.length ? `<h4>Brani del canone su questo disco</h4><ol class="tl">${loose.map(b => `<li class="on"><span class="p">${esc(b.pos || '?')}</span><span>${esc(b.titolo)}</span><button class="cbtn" data-c="${esc(b.id)}" data-push="1">${esc(b.id)} →</button></li>`).join('')}</ol>` : ''}
-      ${(d.video || []).length ? `<h4>Video<small>${d.video.length} su YouTube</small></h4><div class="vids">${d.video.slice(0, 12).map(v => `<a class="vid" href="${esc(v.u)}" target="_blank" rel="noopener"><span class="vp">${PLAY}</span><span><b>${esc(v.t)}</b><span class="m">${v.d ? dur(v.d) + ' · ' : ''}YouTube ↗</span></span></a>`).join('')}</div>` : ''}
+      ${(d.video || []).length ? `<h4 id="vid-h">Video<small>${d.video.length} su YouTube</small></h4><div class="vids">${d.video.slice(0, 12).map(v => `<a class="vid" href="${esc(v.u)}" target="_blank" rel="noopener"><span class="vp">${PLAY}</span><span><b>${esc(v.t)}</b><span class="m">${v.d ? dur(v.d) + ' · ' : ''}YouTube ↗</span></span></a>`).join('')}</div>` : ''}
       <h4>Ascolta</h4>${links(listen(d))}
       <p class="sub" style="margin:-8px 0 16px">${d.deezer ? 'Album trovato su Deezer; gli altri link cercano il disco nei servizi.' : 'Non trovato su Deezer: i link cercano il disco nei servizi di streaming e su YouTube.'}</p>
       ${sr || SM ? `<h4>Storia del disco</h4><p class="story" id="story-t" ${sr ? '' : 'hidden'}>${sr ? esc(sr.testo) : ''}</p>
@@ -1106,6 +1176,7 @@ document.addEventListener('click', async e => {
   else if (ds.l) openSheet('l', ds.l, !!ds.push && open);
   else if (ds.play) play(ds.play, +ds.i);
   else if (ds.stab) {sheetTab = ds.stab; showTop(true)}
+  else if (t.id === 'to-vid') $('#vid-h')?.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'start'})
   else if (ds.folder) {st.folder = ds.folder; renderGrid(); if (t.classList.contains('fd')) $('#tutti').scrollIntoView({behavior: 'smooth'})}
   else if (ds.tag) {st.q = ds.tag; st.folder = 'Tutte'; $('#q').value = ds.tag; renderGrid(); $('#tutti').scrollIntoView({behavior: 'smooth'})}
   else if (ds.view) {st.view = ds.view; store.set('view', st.view); renderGrid()}
