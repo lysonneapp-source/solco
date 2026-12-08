@@ -389,6 +389,10 @@ span.chip{background:none;box-shadow:inset 0 0 0 1px #3b3a36;min-height:28px;pad
 .tt .cbtn{font-size:12.5px}
 .tl .yr{font-size:12.5px}
 #vid-h{scroll-margin-top:16px}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center;margin-top:16px;padding:16px 18px;border-radius:14px;background:var(--card)}
+.bk b{font-size:16px}.bk .sub{margin:2px 0 0}.bk .ok{grid-column:1/-1;margin:0}.bk .ok:empty{display:none}
+.bk.due{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 55%,transparent)}
+@media(max-width:760px){.bk{grid-template-columns:minmax(0,1fr)}}
 .sheet h4{font-size:17px;font-weight:600;margin:26px 0 10px}.sheet h4 small{font-size:14px}
 .vid{grid-template-columns:44px minmax(0,1fr);background:none;padding:4px 0}.vid:hover{background:none}.vid:hover b{text-decoration:underline}
 .vid .vp{width:44px;height:44px;border-radius:11px;background:var(--card2)}.vid .vp svg{width:15px;height:15px}
@@ -594,14 +598,43 @@ function renderShelf(pick) {
   renderLists();
 }
 
+// Copia di sicurezza di liste e note: c'è solo nell'app autonoma (local.js), dentro Claude i dati stanno nel database
+function bkCard() {
+  const B = window.solcoBackup;
+  if (!B) return '';
+  const k = B.status();
+  const info = !k.n ? 'Hai reinstallato Solco? Ripristina la copia che avevi salvato in File.'
+    : !k.at ? 'Liste e note stanno solo su questo dispositivo: se togli Solco dalla Home si cancellano. Salva una copia in File o su iCloud Drive.'
+    : `Ultima copia salvata: ${dmy(k.at, {day: 'numeric', month: 'long'})}.${k.dirty ? ' Da allora hai fatto delle modifiche: salvane una nuova.' : ' È aggiornata.'}`;
+  return `<div class="bk${k.n && k.dirty ? ' due' : ''}"><div><b>Copia di sicurezza</b><p class="sub small">${esc(info)}</p></div>
+    <div class="btns">${k.n ? '<button class="btn sm pri" id="bk-save">Salva una copia</button>' : ''}<label class="btn sm" for="bk-file">Ripristina una copia</label><input type="file" id="bk-file" accept="application/json,.json" hidden></div><p class="ok" id="bk-ok" aria-live="polite"></p></div>`;
+}
+async function bkSave() {
+  const B = window.solcoBackup, o = B.dump(), name = `solco-copia-${new Date().toISOString().slice(0, 10)}.json`;
+  const blob = new Blob([JSON.stringify(o, null, 1)], {type: 'application/json'});
+  const f = new File([blob], name, {type: 'application/json'});
+  let ok = false;
+  if (navigator.canShare?.({files: [f]})) {
+    try {await navigator.share({files: [f], title: 'Copia di Solco'}); ok = true}
+    catch (er) {if (er.name === 'AbortError') return}
+  }
+  if (!ok) {const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000)}
+  B.done(); renderLists(); flash('#bk-ok', 'Copia pronta: tienila in File o su iCloud Drive.');
+}
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'bk-file' || !e.target.files[0]) return;
+  try {const n = window.solcoBackup.restore(JSON.parse(await e.target.files[0].text())); renderLists(); flash('#bk-ok', n ? `Ripristinato: ${n} ${n === 1 ? 'elemento' : 'elementi'} tra liste e note.` : 'Niente da aggiungere: era già tutto qui.')}
+  catch (er) {flash('#bk-ok', er instanceof SyntaxError ? 'Questo file non è una copia di Solco.' : er.message)}
+});
+
 function renderLists() {
   const box = $('#sec-liste');
   if (!box) return;
   if (!LS.length && !(own && DB)) {box.innerHTML = ''; return}
   const fanOf = l => (l.dischi || []).map(id => byD.get(id)).filter(Boolean).slice(0, 3).map(x => cov(x.cover, x.artista, x.titolo)).join('');
   box.innerHTML = `<section class="wrap sec"><div class="sh"><div><h2>Liste</h2><p class="sub">${own ? 'Raccolte tue, salvate su questo dispositivo.' : 'Raccolte curate dal proprietario della collezione.'}</p></div></div>
-    <div class="folds">${LS.map(l => `<button class="fd" data-l="${esc(l.id)}"><span class="fan">${fanOf(l)}</span><span><b>${esc(l.nome)}</b><span>${(l.dischi || []).length} dischi</span></span></button>`).join('')}
-    ${own && DB ? '<button class="fd new" id="nl-open"><span><b>+ Nuova lista</b><span>Crea una raccolta da tenere a portata di mano.</span></span></button>' : ''}</div></section>`;
+    <div class="folds">${LS.map(l => `<button class="fd" data-l="${esc(l.id)}"><span class="fan">${fanOf(l)}</span><span><b>${esc(l.nome)}</b><span>${(l.dischi || []).length} ${(l.dischi || []).length === 1 ? 'disco' : 'dischi'}</span></span></button>`).join('')}
+    ${own && DB ? '<button class="fd new" id="nl-open"><span><b>+ Nuova lista</b><span>Crea una raccolta da tenere a portata di mano.</span></span></button>' : ''}</div>${bkCard()}</section>`;
 }
 
 function renderGrid() {
@@ -1133,7 +1166,7 @@ function initClaude() {
     if (!DB) {renderLists(); return}
     const off = () => {};
     DB.collection('liste').onSnapshot(s => {LS = s.docs.map(x => ({id: x.id, ...x.data()})).sort((a, b) => IT.compare(a.nome || '', b.nome || '')); renderLists(); refreshSheet(['l', 'd'])}, off);
-    DB.collection('note').onSnapshot(s => {NT = Object.fromEntries(s.docs.map(x => [x.id, String(x.data().testo || '')])); refreshSheet(['d'])}, off);
+    DB.collection('note').onSnapshot(s => {NT = Object.fromEntries(s.docs.map(x => [x.id, String(x.data().testo || '')])); refreshSheet(['d']); if (window.solcoBackup) renderLists()}, off);
     DB.collection('storie').onSnapshot(s => {SR = Object.fromEntries(s.docs.map(x => [x.id, {testo: String(x.data().testo || ''), agg: x.data().agg}])); refreshSheet(['d'])}, off);
     if (own) DB.doc('privato/valore').onSnapshot(s => {VAL = s.exists ? s.data() : null; renderStats(); refreshSheet(['d'])}, off);
     renderLists();
@@ -1176,6 +1209,7 @@ document.addEventListener('click', async e => {
   else if (ds.l) openSheet('l', ds.l, !!ds.push && open);
   else if (ds.play) play(ds.play, +ds.i);
   else if (ds.stab) {sheetTab = ds.stab; showTop(true)}
+  else if (t.id === 'bk-save') bkSave()
   else if (t.id === 'to-vid') $('#vid-h')?.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'start'})
   else if (ds.folder) {st.folder = ds.folder; renderGrid(); if (t.classList.contains('fd')) $('#tutti').scrollIntoView({behavior: 'smooth'})}
   else if (ds.tag) {st.q = ds.tag; st.folder = 'Tutte'; $('#q').value = ds.tag; renderGrid(); $('#tutti').scrollIntoView({behavior: 'smooth'})}
