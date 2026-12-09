@@ -1,6 +1,6 @@
 // Solco offline: la pagina e i dati dalla rete quando c'è (così gli aggiornamenti arrivano),
 // copertine, icone e caratteri dalla cache. L'audio passa sempre dalla rete.
-const V = 'solco-fb3f0afe74';
+const V = 'solco-6e3cd9211e';
 const CORE = ['./', 'index.html', 'data.json', 'local.js', 'manifest.json', 'icons/icon-180.png'];
 
 self.addEventListener('install', e => {self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(CORE)))});
@@ -15,7 +15,8 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin && !font) return;
   const fresh = r.mode === 'navigate' || /\.(html|json|js)$/.test(u.pathname) || u.pathname.endsWith('/');
   if (fresh && !font) {
-    e.respondWith(fetch(r).then(res => {if (res.ok) {const cp = res.clone(); caches.open(V).then(c => c.put(r, cp))} return res})
+    // senza passare dalla cache HTTP del telefono: un aggiornamento arriva alla prima apertura
+    e.respondWith(fetch(r.mode === 'navigate' ? r.url : r, {cache: 'no-cache'}).then(res => {if (res.ok) {const cp = res.clone(); caches.open(V).then(c => c.put(r, cp))} return res})
       .catch(() => caches.match(r, {ignoreSearch: true}).then(m => m || caches.match('index.html'))));
   } else {
     e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => {if (res.ok || res.type === 'opaque') {const cp = res.clone(); caches.open(V).then(c => c.put(r, cp))} return res})));

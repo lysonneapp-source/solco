@@ -171,7 +171,8 @@ span.chip{min-height:32px;font-size:14px}
 .cx-cap .ct{min-height:64px;display:grid;align-content:center}
 .cx-cap .ct>*{animation:capin .28s var(--ease)}
 @keyframes capin{from{opacity:.25;transform:translateY(5px)}}
-.cx-cap .ct button{all:unset;cursor:pointer;border-radius:6px}
+.cx-cap .ct button{all:unset;cursor:pointer;border-radius:6px;display:block;min-width:0;max-width:100%}
+.cx-cap .ct{min-width:0}
 .cx-cap .ct b{display:block;font-size:clamp(18px,2vw,22px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cx-cap .ct .m{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cx-cap .ct .nn{display:block;font:500 12px var(--mono);color:var(--mut);margin-top:2px}
@@ -185,6 +186,12 @@ span.chip{min-height:32px;font-size:14px}
 body.imm{overflow:hidden}
 body.imm header.top,body.imm nav.tabs,body.imm .cx-top,body.imm .player,body.imm #cx-hint{display:none!important}
 body.imm .stage{position:fixed;inset:0;height:auto;margin:0;z-index:40;background:var(--bg)}
+body.imm .stage:focus-visible{box-shadow:none}
+/* Tutto schermo: sotto la barra di stato le buste sfumano nel fondo invece di tagliarsi di netto */
+body.app.imm::before{height:calc(var(--st) + 36px);background:linear-gradient(var(--bg) calc(100% - 36px),#0000);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.app.imm #imm-x{z-index:46}
+/* Sul telefono, al tocco, niente anello del focus (resta con la tastiera) */
+@media(hover:none) and (pointer:coarse){:focus-visible,.stage:focus-visible{outline:none!important;box-shadow:none!important}}
 body.imm .cx-foot{position:fixed;left:0;right:0;bottom:0;z-index:41;padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(#0000,var(--bg) 38%)}
 body.imm #imm-x{display:grid;position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));z-index:42;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .hint{font-size:13px;color:var(--mut);text-align:center;margin:0}
@@ -741,7 +748,21 @@ const jump = l => {const i = E.L.findIndex(x => (x.div || ini(x)) === l); if (i 
 function fitStage() {
   const sg = $('#stage'); if (!sg) return;
   const b = document.body, nav = $('nav.tabs'), foot = $('#v-cassa .cx-foot');
-  if (!APP || b.dataset.v !== 'cassa' || b.classList.contains('imm') || innerWidth > 760 || !foot) {sg.style.height = ''; measure(); draw(); return}
+  const on = APP && b.dataset.v === 'cassa' && innerWidth <= 760;
+  // iOS, nell'app dalla Home, accorcia lo schermo di 62 punti (la barra di stato) quando la pagina non è più
+  // lunga di così: la barra in basso salirebbe lasciando una fascia nera. La pagina resta alta quanto lo schermo vero.
+  b.style.minHeight = on ? Math.max(innerHeight, screen.height) + 'px' : '';
+  sg.style.top = sg.style.bottom = '';
+  if (b.classList.contains('imm') && innerWidth <= 760 && foot) {
+    // Tutto schermo sul telefono: la cassa finisce sopra titolo e lettere, senza finirci sotto. In iOS la zona
+    // fissa parte sotto la barra di stato: la cassa risale fino al bordo vero dello schermo.
+    sg.style.height = '';
+    const t = sg.getBoundingClientRect().top;
+    if (t > 0) sg.style.top = -Math.round(t) + 'px';
+    sg.style.bottom = foot.offsetHeight + 'px';
+    measure(); draw(); return
+  }
+  if (!on || b.classList.contains('imm') || !foot) {sg.style.height = ''; measure(); draw(); return}
   const H = Math.round(window.visualViewport ? visualViewport.height : innerHeight);
   const nr = nav && nav.getBoundingClientRect();
   const lim = nr && nr.height && nr.top > H * .6 ? nr.top - 6 : H - 16;
@@ -758,9 +779,9 @@ document.fonts?.ready.then(() => fitStage());
 function immersive(on) {
   document.body.classList.toggle('imm', on);
   $('#stage').style.height = '';
-  if (!on) requestAnimationFrame(fitStage);
-  if (on) $('#stage').focus({preventScroll: true});
-  requestAnimationFrame(() => {measure(); draw()});
+  fitStage(); requestAnimationFrame(fitStage);
+  // la tastiera serve solo con mouse e tastiera: sul telefono il focus appiattisce il 3D della cassa (WebKit)
+  if (on && matchMedia('(hover:hover)').matches) $('#stage').focus({preventScroll: true});
 }
 
 function buildCrate(keep) {
@@ -793,6 +814,8 @@ function measure() {
   E.S = Math.round(m === 'cassa' ? Math.min(E.W * .74, E.Hs * .6, 440) : m === 'flow' ? Math.min(E.W * .5, E.Hs * .62, 380) : Math.min(E.W * .7, E.Hs * .46, 360));
   E.F = m === 'cassa' ? 9 : m === 'flow' ? Math.ceil((E.W / 2 - E.S * .6) / (E.S * .2)) + 2 : Math.ceil((E.Hs / 2 - E.S * .7) / pstep()) + 3;
   E.yb = m === 'cassa' ? Math.max(0, E.Hs / 2 - 34 - E.S / 2) : m === 'pila' && document.body.classList.contains('imm') ? -Math.min(70, E.Hs * .08) : 0;
+  // Il punto di fuga segue la busta davanti: a qualsiasi altezza la cassa si vede dalla stessa angolazione
+  sg.style.perspectiveOrigin = m === 'cassa' ? `50% ${Math.round(E.Hs / 2 + E.yb - E.S * .66)}px` : '';
   sg.style.setProperty('--sph', Math.max(10, Math.round(E.S * .042)) + 'px');
   for (const el of E.els.values()) el.style.width = el.style.height = E.S + 'px';
 }
@@ -1329,7 +1352,7 @@ function route() {
     if ($('#sheet').open) $('#sheet').close();
     if (v !== 'cassa') document.body.classList.remove('imm');
     window.scrollTo(0, 0);
-    if (v === 'cassa') {fitStage(); requestAnimationFrame(fitStage)}
+    fitStage(); if (v === 'cassa') {requestAnimationFrame(fitStage); setTimeout(fitStage, 350)}
   };
   if (booted && document.startViewTransition && !RM.matches && !APP) {const t = document.startViewTransition(run); t.ready.catch(() => {}); t.finished.catch(() => {})} else run();
   booted = true;
