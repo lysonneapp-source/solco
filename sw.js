@@ -1,6 +1,6 @@
 // Solco offline: la pagina e i dati dalla rete quando c'è (così gli aggiornamenti arrivano),
 // copertine, icone e caratteri dalla cache. L'audio passa sempre dalla rete.
-const V = 'solco-d54517fd70';
+const V = 'solco-fb3f0afe74';
 const CORE = ['./', 'index.html', 'data.json', 'local.js', 'manifest.json', 'icons/icon-180.png'];
 
 self.addEventListener('install', e => {self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(CORE)))});

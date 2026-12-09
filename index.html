@@ -427,14 +427,9 @@ nav.tabs a[aria-current=page]{background:#121211;color:var(--acc)}
 .stage .cf img{transition:none}
 body.app,html:has(body.app){overscroll-behavior:none}
 @media(max-width:760px){
-body.app[data-v=cassa]{overflow:hidden;padding-bottom:0}
-html:has(body.app[data-v=cassa]){overflow:hidden}
-body.app #v-cassa{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding-top:var(--st);padding-bottom:calc(var(--sb) + 80px)}
-body.app #v-cassa .cx-top{flex:none;padding-top:10px}
-body.app #v-cassa .stage,body.app #v-cassa .stage[data-mode=pila]{flex:1 1 0;height:auto;min-height:0;margin-top:6px}
-body.app #v-cassa .cx-foot{flex:none}
+body.app[data-v=cassa]{padding-bottom:0}
+body.app.imm .stage,body.app.imm .stage[data-mode=pila]{height:auto}
 body.app #v-cassa .az{padding-bottom:4px}
-body.app.imm #v-cassa{padding:0}
 }
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 </style>
@@ -742,8 +737,28 @@ const rub = x => 1 - 1 / (x * .55 + 1);
 const dstep = () => E.mode === 'cassa' ? Math.max(44, E.S * .17) : E.mode === 'flow' ? E.S * .3 : Math.max(36, E.S * .26);
 const tick = () => {if (E.touch && navigator.vibrate) try {navigator.vibrate(3)} catch {}};
 const jump = l => {const i = E.L.findIndex(x => (x.div || ini(x)) === l); if (i >= 0) go(i)};
+// Nell'app sul telefono la cassa si misura sullo schermo vero: arriva esattamente fin sopra la barra in basso
+function fitStage() {
+  const sg = $('#stage'); if (!sg) return;
+  const b = document.body, nav = $('nav.tabs'), foot = $('#v-cassa .cx-foot');
+  if (!APP || b.dataset.v !== 'cassa' || b.classList.contains('imm') || innerWidth > 760 || !foot) {sg.style.height = ''; measure(); draw(); return}
+  const H = Math.round(window.visualViewport ? visualViewport.height : innerHeight);
+  const nr = nav && nav.getBoundingClientRect();
+  const lim = nr && nr.height && nr.top > H * .6 ? nr.top - 6 : H - 16;
+  let top = 0; for (let e = sg; e; e = e.offsetParent) top += e.offsetTop;   // posizione senza l'animazione d'ingresso
+  const h = Math.max(300, Math.floor(lim - top - foot.offsetHeight));
+  if (sg.style.height !== h + 'px') sg.style.height = h + 'px';
+  measure(); draw();
+}
+addEventListener('resize', () => requestAnimationFrame(fitStage));
+window.visualViewport?.addEventListener('resize', () => requestAnimationFrame(fitStage));
+addEventListener('orientationchange', () => setTimeout(fitStage, 300));
+addEventListener('pageshow', () => requestAnimationFrame(fitStage));
+document.fonts?.ready.then(() => fitStage());
 function immersive(on) {
   document.body.classList.toggle('imm', on);
+  $('#stage').style.height = '';
+  if (!on) requestAnimationFrame(fitStage);
   if (on) $('#stage').focus({preventScroll: true});
   requestAnimationFrame(() => {measure(); draw()});
 }
@@ -1314,7 +1329,7 @@ function route() {
     if ($('#sheet').open) $('#sheet').close();
     if (v !== 'cassa') document.body.classList.remove('imm');
     window.scrollTo(0, 0);
-    if (v === 'cassa') {measure(); draw()}
+    if (v === 'cassa') {fitStage(); requestAnimationFrame(fitStage)}
   };
   if (booted && document.startViewTransition && !RM.matches && !APP) {const t = document.startViewTransition(run); t.ready.catch(() => {}); t.finished.catch(() => {})} else run();
   booted = true;
