@@ -421,6 +421,21 @@ nav.tabs a[aria-current=page]{background:#121211;color:var(--acc)}
 .cx-cap #cx-prev,.cx-cap #cx-next{background:none;color:#6d6b65}
 .tabs-s button{padding:0}
 }
+/* Cassa nell'app installata: occupa esattamente lo schermo tra il titolo e la barra in basso, non scorre */
+.ci{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.ci[hidden]{display:none!important}
+.stage .cf img{transition:none}
+body.app,html:has(body.app){overscroll-behavior:none}
+@media(max-width:760px){
+body.app[data-v=cassa]{overflow:hidden;padding-bottom:0}
+html:has(body.app[data-v=cassa]){overflow:hidden}
+body.app #v-cassa{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding-top:var(--st);padding-bottom:calc(var(--sb) + 80px)}
+body.app #v-cassa .cx-top{flex:none;padding-top:10px}
+body.app #v-cassa .stage,body.app #v-cassa .stage[data-mode=pila]{flex:1 1 0;height:auto;min-height:0;margin-top:6px}
+body.app #v-cassa .cx-foot{flex:none}
+body.app #v-cassa .az{padding-bottom:4px}
+body.app.imm #v-cassa{padding:0}
+}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 </style>
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1320x2868.png">
@@ -470,7 +485,8 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 // Le copertine compaiono con una dissolvenza quando sono pronte
 document.addEventListener('load', e => {if (e.target.tagName === 'IMG') e.target.classList.add('ok')}, true);
 // Dalla Home dell'iPhone (o con ?app per provarla) Solco si comporta da app a tutto schermo
-if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /[?&]app\b/.test(location.search)) document.body.classList.add('app');
+const APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /[?&]app\b/.test(location.search);
+if (APP) document.body.classList.add('app');
 const store = {get(k, d) {try {return JSON.parse(localStorage.getItem('solco.' + k)) ?? d} catch {return d}}, set(k, v) {try {localStorage.setItem('solco.' + k, JSON.stringify(v))} catch {}}};
 const st = {folder: 'Tutte', sort: store.get('sort', 'add'), view: store.get('view', 'grid'), q: '', genre: 'Tutti', cstat: 'tutti', cq: '', xq: '', xf: 'Tutte', mood: store.get('mood', 'tutti'), mn: store.get('mn', 3), set: []};
 let D = [], C = [], W = [], A = [], AT = {}, byD = new Map(), byC = new Map(), byW = new Map(), byA = new Map(), stack = [], sheetTab = 'album';
@@ -781,7 +797,7 @@ function mk(it, i) {
     const c = it.col || `hsl(${hue(it.artista + it.titolo)} 30% 40%)`;
     el.style.setProperty('--c', c);
     el.style.setProperty('--sc', lum(it.col) > .6 ? '#151515' : '#f5f3ee');
-    el.innerHTML = `<div class="cf">${cov(it.cover, it.artista, it.titolo)}<i class="sh"></i></div><div class="sp"><span>${esc(it.artista)} · ${esc(it.titolo)}</span><small>${esc(it.cat || '')}</small></div>`;
+    el.innerHTML = `<div class="cf">${cov(it.cover, it.artista, it.titolo).replace('loading="lazy"', 'loading="eager"')}<i class="sh"></i></div><div class="sp"><span>${esc(it.artista)} · ${esc(it.titolo)}</span><small>${esc(it.cat || '')}</small></div>`;
     el.setAttribute('aria-label', `${it.artista}, ${it.titolo}`);
   }
   el._sh = el.querySelector('.sh');
@@ -816,12 +832,16 @@ function draw() {
   if (!E.W || !$('#stage')) return;
   const p = E.pos, n = E.L.length, b = E.mode === 'cassa' ? 3 : E.F;
   const lo = Math.max(0, Math.floor(p) - b), hi = Math.min(n - 1, Math.ceil(p) + E.F);
-  for (const [i, el] of E.els) if (i < lo || i > hi) {el.remove(); E.els.delete(i)}
-  const sg = $('#stage');
-  for (let i = lo; i <= hi; i++) {
+  // fuori vista: nascosti, non distrutti, così le copertine non si ricaricano e non lampeggiano
+  for (const [i, el] of E.els) {
+    if (i < lo - 40 || i > hi + 40) {el.remove(); E.els.delete(i)}   // molto lontani: liberati per non pesare in memoria
+    else if ((i < lo || i > hi) && !el.hidden) el.hidden = true;
+  }
+  const sg = $('#stage'), pre = 6;
+  for (let i = Math.max(0, lo - pre); i <= Math.min(n - 1, hi + pre); i++) {
     let el = E.els.get(i);
-    if (!el) {el = mk(E.L[i], i); E.els.set(i, el); sg.append(el); hyd(el)}
-    place(el, i - p);
+    if (!el) {el = mk(E.L[i], i); el.hidden = true; E.els.set(i, el); sg.append(el); hyd(el)}   // preparati in anticipo
+    if (i >= lo && i <= hi) {if (el.hidden) el.hidden = false; place(el, i - p)}
   }
   const c = Math.max(0, Math.min(n - 1, Math.round(p)));
   if (c !== E.hi) {if (E.hi >= 0 && (E.drag || E.raf)) tick(); E.hi = c}
@@ -1290,13 +1310,13 @@ function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scaffale';
   const run = () => {
     document.body.dataset.v = v;
-    VIEWS.forEach(x => {const el = $('#v-' + x); el.hidden = x !== v; el.classList.toggle('in', x === v && booted && !document.startViewTransition); $(`[data-tab="${x}"]`).toggleAttribute('aria-current', x === v); if (x === v) $(`[data-tab="${x}"]`).setAttribute('aria-current', 'page')});
+    VIEWS.forEach(x => {const el = $('#v-' + x); el.hidden = x !== v; el.classList.toggle('in', x === v && booted && (!document.startViewTransition || APP)); $(`[data-tab="${x}"]`).toggleAttribute('aria-current', x === v); if (x === v) $(`[data-tab="${x}"]`).setAttribute('aria-current', 'page')});
     if ($('#sheet').open) $('#sheet').close();
     if (v !== 'cassa') document.body.classList.remove('imm');
     window.scrollTo(0, 0);
     if (v === 'cassa') {measure(); draw()}
   };
-  if (booted && document.startViewTransition && !RM.matches) {const t = document.startViewTransition(run); t.ready.catch(() => {}); t.finished.catch(() => {})} else run();
+  if (booted && document.startViewTransition && !RM.matches && !APP) {const t = document.startViewTransition(run); t.ready.catch(() => {}); t.finished.catch(() => {})} else run();
   booted = true;
 }
 window.addEventListener('hashchange', route);
