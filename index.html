@@ -143,6 +143,7 @@ span.chip{min-height:32px;font-size:14px}
 .cx-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end;padding-block:clamp(20px,3vw,40px) 8px}
 .cx-top h1{font-size:clamp(34px,4.6vw,52px)}
 .cx-act{display:flex;gap:10px;align-items:center}
+#snd .x{display:none}#snd[aria-pressed=false] .x{display:inline}#snd[aria-pressed=false] .w{display:none}#snd[aria-pressed=false]{color:var(--mut)}
 .cx-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .stage{position:relative;height:clamp(400px,60vh,620px);perspective:1100px;perspective-origin:50% 26%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;cursor:grab;margin-top:8px;background:radial-gradient(60% 45% at 50% 88%,#ffffff0d,#0000 70%)}
 .stage[data-mode=pila]{touch-action:none;height:clamp(460px,72vh,780px);perspective:1500px;perspective-origin:50% 50%;background:none}
@@ -477,6 +478,82 @@ body.app #v-cassa .az{padding-bottom:4px}
  <button class="ib" id="pl-x" aria-label="Chiudi il lettore"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
 </div>
 <script>
+// Suoni della cassa: la busta di carta che scorre e il cartone che batte, sintetizzati al momento (nessun file).
+// Morbidi e ovattati; su iPhone seguono l'interruttore del silenzioso e non fermano la musica che stai ascoltando.
+window.solcoSuoni = (() => {
+  let ctx = null, out = null, last = 0, rate = 0, on = true;
+  try {on = JSON.parse(localStorage.getItem('solco.suoni')) ?? true} catch {}
+  const NB = new WeakMap();
+  const noise = c => {   // rumore rosa-bruno: più carta che sibilo
+    if (NB.has(c)) return NB.get(c);
+    const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0);
+    let a = 0, z = 0; for (let i = 0; i < d.length; i++) {const w = Math.random() * 2 - 1; a = a * .82 + w * .18; z = z * .5 + w * .5; d[i] = a * 2.2 + z * .25}
+    NB.set(c, b); return b;
+  };
+  const env = (c, t, peak, atk, dec) => {const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + atk); g.gain.setTargetAtTime(0, t + atk, dec / 3); return g};
+  const filt = (c, type, f, q) => {const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x};
+  const r = (a, b) => a + Math.random() * (b - a);
+  // una voce: kind 'flip' (busta che passa), 'pull' (disco sfilato dalla cassa); o.g volume, o.fast 0..1 quanto si sfoglia veloce
+  function voice(c, dest, kind, t, o = {}) {
+    const g0 = (o.g ?? 1), fast = o.fast ?? 0;
+    if (kind === 'flip') {
+      const dur = .085 - fast * .04;
+      const n = c.createBufferSource(); n.buffer = noise(c);
+      const bp = filt(c, 'bandpass', r(1100, 1700) * (1 + fast * .25), .65), lp = filt(c, 'lowpass', r(2600, 3200), .5);
+      const e = env(c, t, .55 * g0, .005, dur);
+      n.connect(bp).connect(lp).connect(e).connect(dest); n.start(t, r(0, 1.5), dur + .12);
+      // il bordo della busta che batte sulla successiva: un tocco sordo di cartone
+      const k = c.createOscillator(); k.type = 'sine';
+      const kt = t + r(.010, .018), f0 = r(150, 185);
+      k.frequency.setValueAtTime(f0, kt); k.frequency.exponentialRampToValueAtTime(f0 * .55, kt + .06);
+      const ke = env(c, kt, .42 * g0 * (1 - fast * .5), .003, .05);
+      k.connect(ke).connect(dest); k.start(kt); k.stop(kt + .2);
+      const b = c.createBufferSource(); b.buffer = noise(c);
+      const bb = filt(c, 'bandpass', r(300, 380), 2.2), be = env(c, kt, .5 * g0 * (1 - fast * .4), .002, .04);
+      b.connect(bb).connect(be).connect(dest); b.start(kt, r(0, 1.5), .15);
+    } else if (kind === 'pull') {
+      const n = c.createBufferSource(); n.buffer = noise(c);
+      const bp = filt(c, 'bandpass', 500, .8); bp.frequency.setValueAtTime(450, t); bp.frequency.exponentialRampToValueAtTime(1500, t + .26);
+      const lp = filt(c, 'lowpass', 2800, .5);
+      const e = c.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.45 * g0, t + .12); e.gain.linearRampToValueAtTime(0, t + .32);
+      n.connect(bp).connect(lp).connect(e).connect(dest); n.start(t, r(0, 1.5), .4);
+      const k = c.createOscillator(); k.type = 'sine'; const kt = t + .29;
+      k.frequency.setValueAtTime(120, kt); k.frequency.exponentialRampToValueAtTime(70, kt + .08);
+      const ke = env(c, kt, .3 * g0, .004, .07); k.connect(ke).connect(dest); k.start(kt); k.stop(kt + .25);
+    }
+  }
+  function ready() {
+    if (!on) return false;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      try {if (navigator.audioSession) navigator.audioSession.type = 'ambient'} catch {}
+      ctx = new AC(); out = ctx.createGain(); out.gain.value = .55;
+      const lp = filt(ctx, 'lowpass', 3400, .4); out.connect(lp).connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx.state !== 'closed';
+  }
+  // iOS sblocca l'audio solo dentro un gesto: lo prepariamo al primo tocco
+  const unlock = () => {if (on) ready()};
+  addEventListener('pointerdown', unlock, {capture: true, passive: true}); addEventListener('keydown', unlock, {capture: true});
+  function play(kind) {
+    if (!ready()) return;
+    const now = ctx.currentTime;
+    if (kind === 'flip') {
+      const dt = now - last; if (dt < .028) return;        // sfogliate velocissime: non diventano un ronzio
+      rate = rate * .6 + Math.min(40, 1 / Math.max(dt, .001)) * .4; last = now;
+      const fast = Math.max(0, Math.min(1, (rate - 4) / 18));
+      voice(ctx, out, 'flip', now + .005, {g: 1 - fast * .45, fast});
+    } else voice(ctx, out, kind, now + .005);
+  }
+  return {
+    play, voice,
+    get on() {return on},
+    set(v) {on = !!v; try {localStorage.setItem('solco.suoni', JSON.stringify(on))} catch {}; if (on) {ready(); play('flip')} else if (ctx) ctx.suspend().catch(() => {})}
+  };
+})();
+</script>
+<script>
 {
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -674,12 +751,13 @@ function renderGrid() {
 // Un solo motore: posizione continua E.pos che insegue E.tgt con una molla; ogni modo decide la trasformazione di ogni disco
 const E = {L: [], N: 0, pos: 0, tgt: 0, v: 0, lt: 0, mode: store.get('mode', 'cassa'), els: new Map(), raf: 0, drag: null, wacc: 0, S: 300, W: 0, Hs: 0, F: 9, ci: -1, hi: -1, touch: false, ord: new Map()};
 const MODES = [['cassa', 'Cassa', '<path d="M3 11h18v9H3zM6 11V5.5h3V11M10.5 11V4h3v7M15 11V6.5h3V11"/>'], ['pila', 'Pila', '<path d="M5 6h14M5 10h14M4 14.5h16M5 19h14"/>'], ['flow', 'Coverflow', '<path d="M9 5h6v14H9zM3.5 7.5 7 7v10l-3.5-.5zM20.5 7.5 17 7v10l3.5-.5z"/>']];
+const SNDI = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 const IMM = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 function renderCassa() {
   const fs = ['Tutte', ...new Set(D.map(d => d.cartella))];
   $('#v-cassa').innerHTML = `
   <section class="wrap cx-top"><div><h1>La cassa</h1><p class="sub" id="cx-sub"></p></div>
-    <div class="cx-act"><button class="ib" id="imm-go" aria-label="A tutto schermo">${IMM}</button><button class="btn pri" id="mood-btn" aria-label="Set per umore"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h3.5c2 0 3.2 1 4.5 3l1.5 2.5c1.2 2 2.5 3 4.5 3H20M4 17h3.5c1.3 0 2.3-.5 3.2-1.4M13.3 8.4c.9-.9 1.9-1.4 3.2-1.4H20M17.5 4.5 20 7l-2.5 2.5M17.5 13 20 15.5 17.5 18"/></svg><span>Set per umore</span></button></div>
+    <div class="cx-act"><button class="ib" id="snd" aria-label="Suoni della cassa" aria-pressed="${solcoSuoni.on}">${SNDI}</button><button class="ib" id="imm-go" aria-label="A tutto schermo">${IMM}</button><button class="btn pri" id="mood-btn" aria-label="Set per umore"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h3.5c2 0 3.2 1 4.5 3l1.5 2.5c1.2 2 2.5 3 4.5 3H20M4 17h3.5c1.3 0 2.3-.5 3.2-1.4M13.3 8.4c.9-.9 1.9-1.4 3.2-1.4H20M17.5 4.5 20 7l-2.5 2.5M17.5 13 20 15.5 17.5 18"/></svg><span>Set per umore</span></button></div>
     <div class="cx-tools"><input class="search" id="xq" type="search" placeholder="Cerca" aria-label="Cerca nella cassa">
       <select id="xf" aria-label="Cartella">${fs.map(f => `<option value="${esc(f)}">${esc(f === 'Tutte' ? 'Tutte' : fname(f))}</option>`).join('')}</select>
       <div class="seg md" role="group" aria-label="Vista della cassa">${MODES.map(([k, l, ic]) => `<button data-mode="${k}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ic}</svg><span>${l}</span></button>`).join('')}</div>
@@ -742,7 +820,7 @@ function renderCassa() {
 }
 const rub = x => 1 - 1 / (x * .55 + 1);
 const dstep = () => E.mode === 'cassa' ? Math.max(44, E.S * .17) : E.mode === 'flow' ? E.S * .3 : Math.max(36, E.S * .26);
-const tick = () => {if (E.touch && navigator.vibrate) try {navigator.vibrate(3)} catch {}};
+const tick = (buzz = true) => {solcoSuoni.play('flip'); if (buzz && E.touch && navigator.vibrate) try {navigator.vibrate(3)} catch {}};
 const jump = l => {const i = E.L.findIndex(x => (x.div || ini(x)) === l); if (i >= 0) go(i)};
 // Nell'app sul telefono la cassa si misura sullo schermo vero: arriva esattamente fin sopra la barra in basso
 function fitStage() {
@@ -883,7 +961,8 @@ function draw() {
     if (i >= lo && i <= hi) {if (el.hidden) el.hidden = false; place(el, i - p)}
   }
   const c = Math.max(0, Math.min(n - 1, Math.round(p)));
-  if (c !== E.hi) {if (E.hi >= 0 && (E.drag || E.raf)) tick(); E.hi = c}
+  // ogni busta che passa davanti suona (col dito, con le frecce, con la molla o saltando a una lettera)
+  if (c !== E.hi) {if (E.hi >= 0 && (E.drag || E.raf || E.mv)) tick(!!E.drag); E.hi = c}
   caption();
 }
 // Molla smorzata: segue la spinta del dito e si ferma morbida sul disco
@@ -892,10 +971,10 @@ function frame(t) {
   if (E.drag) {E.lt = 0; return}
   const dt = E.lt ? Math.min(.034, (t - E.lt) / 1000) : 1 / 60; E.lt = t;
   const d = E.tgt - E.pos;
-  if (RM.matches || (Math.abs(d) < .0015 && Math.abs(E.v) < .02)) {E.pos = E.tgt; E.v = 0; E.lt = 0; draw(); return}
+  if (RM.matches || (Math.abs(d) < .0015 && Math.abs(E.v) < .02)) {E.pos = E.tgt; E.v = 0; E.lt = 0; E.mv = true; draw(); E.mv = false; return}
   const k = 150, c = 2 * Math.sqrt(k) * .92;
   for (let h = dt; h > 0; h -= 1 / 120) {const s = Math.min(h, 1 / 120); E.v += (k * (E.tgt - E.pos) - c * E.v) * s; E.pos += E.v * s}
-  draw();
+  E.mv = true; draw(); E.mv = false;
   E.raf = requestAnimationFrame(frame);
 }
 const go = (i, keepV) => {
@@ -906,7 +985,7 @@ const go = (i, keepV) => {
   if (!E.raf) {E.lt = 0; E.raf = requestAnimationFrame(frame)}
   caption();
 };
-const tapItem = i => {const it = E.L[i]; if (!it) return; if (i === Math.round(E.tgt) && Math.abs(E.pos - E.tgt) < .3 && !it.div) openSheet('d', it.id); else go(i)};
+const tapItem = i => {const it = E.L[i]; if (!it) return; if (i === Math.round(E.tgt) && Math.abs(E.pos - E.tgt) < .3 && !it.div) {solcoSuoni.play('pull'); openSheet('d', it.id)} else go(i)};
 function caption() {
   const i = Math.max(0, Math.min(E.L.length - 1, Math.round(E.drag ? E.pos : E.tgt))), it = E.L[i], box = $('#v-cassa .ct');
   if (!box || E.ci === i) return;
@@ -1296,6 +1375,7 @@ document.addEventListener('click', async e => {
   else if (t.id === 'ld-go') {if (t.dataset.sure) {try {await DB.collection('liste').doc(ds.id).delete(); closeSheet()} catch (er) {t.textContent = dbErr(er)}} else {t.dataset.sure = 1; t.textContent = 'Tocca di nuovo per eliminarla'; t.classList.add('pri')}}
   else if (t.id === 'sh-x') closeSheet();
   else if (t.id === 'sh-back') {stack.pop(); if (stack.at(-1)?.[0] === 'd') sheetTab = 'album'; showTop(false, 'bwd')}
+  else if (t.id === 'snd') {solcoSuoni.set(!solcoSuoni.on); t.setAttribute('aria-pressed', solcoSuoni.on)}
   else if (t.id === 'imm-go') immersive(true);
   else if (t.id === 'imm-x') immersive(false);
 });
