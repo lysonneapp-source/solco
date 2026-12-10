@@ -478,7 +478,7 @@ body.app #v-cassa .az{padding-bottom:4px}
  <button class="ib" id="pl-x" aria-label="Chiudi il lettore"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
 </div>
 <script>
-// Suoni della cassa: la busta di carta che scorre e il cartone che batte, sintetizzati al momento (nessun file).
+// Suoni della cassa: il fruscio della busta di carta che scorre, sintetizzato al momento (nessun file).
 // Morbidi e ovattati; su iPhone seguono l'interruttore del silenzioso e non fermano la musica che stai ascoltando.
 window.solcoSuoni = (() => {
   let ctx = null, out = null, last = 0, rate = 0, on = true;
@@ -497,29 +497,24 @@ window.solcoSuoni = (() => {
   function voice(c, dest, kind, t, o = {}) {
     const g0 = (o.g ?? 1), fast = o.fast ?? 0;
     if (kind === 'flip') {
-      const dur = .085 - fast * .04;
+      // la busta che sfiora la successiva: un fruscio di carta che entra piano (niente colpo all'attacco)
+      const dur = .075 - fast * .03, f = r(1500, 2100) * (1 + fast * .15);
       const n = c.createBufferSource(); n.buffer = noise(c);
-      const bp = filt(c, 'bandpass', r(1100, 1700) * (1 + fast * .25), .65), lp = filt(c, 'lowpass', r(2600, 3200), .5);
-      const e = env(c, t, .55 * g0, .005, dur);
-      n.connect(bp).connect(lp).connect(e).connect(dest); n.start(t, r(0, 1.5), dur + .12);
-      // il bordo della busta che batte sulla successiva: un tocco sordo di cartone
-      const k = c.createOscillator(); k.type = 'sine';
-      const kt = t + r(.010, .018), f0 = r(150, 185);
-      k.frequency.setValueAtTime(f0, kt); k.frequency.exponentialRampToValueAtTime(f0 * .55, kt + .06);
-      const ke = env(c, kt, .42 * g0 * (1 - fast * .5), .003, .05);
-      k.connect(ke).connect(dest); k.start(kt); k.stop(kt + .2);
+      const hp = filt(c, 'highpass', 500, .5), bp = filt(c, 'bandpass', f, .45), lp = filt(c, 'lowpass', 3000, .5);
+      bp.frequency.setValueAtTime(f, t); bp.frequency.exponentialRampToValueAtTime(f * .7, t + dur + .05);
+      const e = env(c, t, .34 * g0, .014, dur);
+      n.connect(hp).connect(bp).connect(lp).connect(e).connect(dest); n.start(t, r(0, 1.5), dur + .15);
+      // sotto, un soffio d'aria appena percettibile al posto del colpo di cartone
       const b = c.createBufferSource(); b.buffer = noise(c);
-      const bb = filt(c, 'bandpass', r(300, 380), 2.2), be = env(c, kt, .5 * g0 * (1 - fast * .4), .002, .04);
-      b.connect(bb).connect(be).connect(dest); b.start(kt, r(0, 1.5), .15);
+      const bl = filt(c, 'lowpass', 240, .5), be = env(c, t + .006, .2 * g0 * (1 - fast * .6), .012, .05);
+      b.connect(bl).connect(be).connect(dest); b.start(t + .006, r(0, 1.5), .15);
     } else if (kind === 'pull') {
+      // il disco sfilato dalla cassa: un fruscio lungo che sale e si spegne, senza battito finale
       const n = c.createBufferSource(); n.buffer = noise(c);
-      const bp = filt(c, 'bandpass', 500, .8); bp.frequency.setValueAtTime(450, t); bp.frequency.exponentialRampToValueAtTime(1500, t + .26);
-      const lp = filt(c, 'lowpass', 2800, .5);
-      const e = c.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.45 * g0, t + .12); e.gain.linearRampToValueAtTime(0, t + .32);
-      n.connect(bp).connect(lp).connect(e).connect(dest); n.start(t, r(0, 1.5), .4);
-      const k = c.createOscillator(); k.type = 'sine'; const kt = t + .29;
-      k.frequency.setValueAtTime(120, kt); k.frequency.exponentialRampToValueAtTime(70, kt + .08);
-      const ke = env(c, kt, .3 * g0, .004, .07); k.connect(ke).connect(dest); k.start(kt); k.stop(kt + .25);
+      const bp = filt(c, 'bandpass', 450, .6); bp.frequency.setValueAtTime(420, t); bp.frequency.exponentialRampToValueAtTime(1300, t + .34);
+      const lp = filt(c, 'lowpass', 2400, .5);
+      const e = c.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.3 * g0, t + .17); e.gain.linearRampToValueAtTime(0, t + .44);
+      n.connect(bp).connect(lp).connect(e).connect(dest); n.start(t, r(0, 1.5), .5);
     }
   }
   function ready() {
@@ -528,7 +523,7 @@ window.solcoSuoni = (() => {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
       try {if (navigator.audioSession) navigator.audioSession.type = 'ambient'} catch {}
       ctx = new AC(); out = ctx.createGain(); out.gain.value = .55;
-      const lp = filt(ctx, 'lowpass', 3400, .4); out.connect(lp).connect(ctx.destination);
+      const lp = filt(ctx, 'lowpass', 3000, .4); out.connect(lp).connect(ctx.destination);
     }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx.state !== 'closed';
@@ -892,7 +887,20 @@ function measure() {
   const m = E.mode;
   E.S = Math.round(m === 'cassa' ? Math.min(E.W * .74, E.Hs * .6, 440) : m === 'flow' ? Math.min(E.W * .5, E.Hs * .62, 380) : Math.min(E.W * .7, E.Hs * .46, 360));
   E.F = m === 'cassa' ? 9 : m === 'flow' ? Math.ceil((E.W / 2 - E.S * .6) / (E.S * .2)) + 2 : Math.ceil((E.Hs / 2 - E.S * .7) / pstep()) + 3;
-  E.yb = m === 'cassa' ? Math.max(0, E.Hs / 2 - 34 - E.S / 2) : m === 'pila' && document.body.classList.contains('imm') ? -Math.min(70, E.Hs * .08) : 0;
+  const imm = document.body.classList.contains('imm');
+  E.yb = m === 'cassa' ? Math.max(0, E.Hs / 2 - 34 - E.S / 2) : m === 'pila' && imm ? -Math.min(70, E.Hs * .08) : 0;
+  if (m === 'cassa' && imm) {
+    // Tutto schermo: la cassa (busta davanti e coste dietro) sta al centro dello spazio libero tra la X in alto e le lettere in basso
+    const x = $('#imm-x')?.getBoundingClientRect(), u = x && x.height ? x.bottom - sg.getBoundingClientRect().top : 0;
+    E.yb = Math.round(Math.min(E.yb, Math.max(0, u / 2 + E.S * .15)));
+  }
+  // l'ombra resta sotto la busta davanti anche quando la cassa sale
+  const sh = sg.querySelector('.cx-shadow');
+  if (sh) {
+    const on = m === 'cassa' && imm;
+    sh.style.top = on ? Math.round(E.Hs / 2 + E.yb + E.S / 2 - 34) + 'px' : '';
+    sh.style.bottom = on ? 'auto' : '';
+  }
   // Il punto di fuga segue la busta davanti: a qualsiasi altezza la cassa si vede dalla stessa angolazione
   sg.style.perspectiveOrigin = m === 'cassa' ? `50% ${Math.round(E.Hs / 2 + E.yb - E.S * .66)}px` : '';
   sg.style.setProperty('--sph', Math.max(10, Math.round(E.S * .042)) + 'px');
