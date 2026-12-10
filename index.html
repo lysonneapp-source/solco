@@ -478,43 +478,35 @@ body.app #v-cassa .az{padding-bottom:4px}
  <button class="ib" id="pl-x" aria-label="Chiudi il lettore"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
 </div>
 <script>
-// Suoni della cassa: il fruscio della busta di carta che scorre, sintetizzato al momento (nessun file).
+// Suoni della cassa: note di legno morbido (La a 432 Hz), sintetizzate al momento (nessun file).
 // Morbidi e ovattati; su iPhone seguono l'interruttore del silenzioso e non fermano la musica che stai ascoltando.
 window.solcoSuoni = (() => {
   let ctx = null, out = null, last = 0, rate = 0, on = true;
   try {on = JSON.parse(localStorage.getItem('solco.suoni')) ?? true} catch {}
-  const NB = new WeakMap();
-  const noise = c => {   // rumore rosa-bruno: più carta che sibilo
-    if (NB.has(c)) return NB.get(c);
-    const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0);
-    let a = 0, z = 0; for (let i = 0; i < d.length; i++) {const w = Math.random() * 2 - 1; a = a * .82 + w * .18; z = z * .5 + w * .5; d[i] = a * 2.2 + z * .25}
-    NB.set(c, b); return b;
-  };
   const env = (c, t, peak, atk, dec) => {const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + atk); g.gain.setTargetAtTime(0, t + atk, dec / 3); return g};
   const filt = (c, type, f, q) => {const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x};
-  const r = (a, b) => a + Math.random() * (b - a);
+  // Legno morbido (come una marimba suonata con battenti di lana), intonato con il La a 432 Hz.
+  // Ogni busta suona una nota della scala pentatonica di fa: sfogliando nasce una melodia, mai un colpo.
+  const hz = m => 432 * 2 ** ((m - 69) / 12), SCALA = [65, 67, 69, 72, 74, 77];
+  let nota = 2;
+  function wood(c, dest, f, t, g, tau) {
+    // fondamentale, più l'armonico 4:1 tipico della barra di legno, che si spegne subito
+    for (const [k, a, d] of [[1, 1, tau], [4, .16, tau * .22], [2.76, .05, tau * .3]]) {
+      const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f * k;
+      const e = env(c, t, g * a, .005, d * 3);
+      o.connect(e).connect(dest); o.start(t); o.stop(t + d * 6 + .1);
+    }
+  }
   // una voce: kind 'flip' (busta che passa), 'pull' (disco sfilato dalla cassa); o.g volume, o.fast 0..1 quanto si sfoglia veloce
   function voice(c, dest, kind, t, o = {}) {
     const g0 = (o.g ?? 1), fast = o.fast ?? 0;
     if (kind === 'flip') {
-      // la busta che sfiora la successiva: un fruscio di carta che entra piano (niente colpo all'attacco)
-      const dur = .075 - fast * .03, f = r(1500, 2100) * (1 + fast * .15);
-      const n = c.createBufferSource(); n.buffer = noise(c);
-      const hp = filt(c, 'highpass', 500, .5), bp = filt(c, 'bandpass', f, .45), lp = filt(c, 'lowpass', 3000, .5);
-      bp.frequency.setValueAtTime(f, t); bp.frequency.exponentialRampToValueAtTime(f * .7, t + dur + .05);
-      const e = env(c, t, .34 * g0, .014, dur);
-      n.connect(hp).connect(bp).connect(lp).connect(e).connect(dest); n.start(t, r(0, 1.5), dur + .15);
-      // sotto, un soffio d'aria appena percettibile al posto del colpo di cartone
-      const b = c.createBufferSource(); b.buffer = noise(c);
-      const bl = filt(c, 'lowpass', 240, .5), be = env(c, t + .006, .2 * g0 * (1 - fast * .6), .012, .05);
-      b.connect(bl).connect(be).connect(dest); b.start(t + .006, r(0, 1.5), .15);
+      // passo di una nota su o giù, qualche volta due: una linea che cammina
+      nota = Math.max(0, Math.min(SCALA.length - 1, nota + (Math.random() < .5 ? -1 : 1) * (Math.random() < .2 ? 2 : 1)));
+      wood(c, dest, hz(SCALA[nota]), t, .3 * g0, .075 - fast * .035);
     } else if (kind === 'pull') {
-      // il disco sfilato dalla cassa: un fruscio lungo che sale e si spegne, senza battito finale
-      const n = c.createBufferSource(); n.buffer = noise(c);
-      const bp = filt(c, 'bandpass', 450, .6); bp.frequency.setValueAtTime(420, t); bp.frequency.exponentialRampToValueAtTime(1300, t + .34);
-      const lp = filt(c, 'lowpass', 2400, .5);
-      const e = c.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.3 * g0, t + .17); e.gain.linearRampToValueAtTime(0, t + .44);
-      n.connect(bp).connect(lp).connect(e).connect(dest); n.start(t, r(0, 1.5), .5);
+      wood(c, dest, hz(72), t, .26 * g0, .11);
+      wood(c, dest, hz(77), t + .085, .24 * g0, .16);
     }
   }
   function ready() {
