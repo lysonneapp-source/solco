@@ -478,7 +478,7 @@ body.app #v-cassa .az{padding-bottom:4px}
  <button class="ib" id="pl-x" aria-label="Chiudi il lettore"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
 </div>
 <script>
-// Suoni della cassa: note di legno morbido (La a 432 Hz), sintetizzate al momento (nessun file).
+// Suoni della cassa: note di legno morbido, basse e ovattate (La a 432 Hz), sintetizzate al momento (nessun file).
 // Morbidi e ovattati; su iPhone seguono l'interruttore del silenzioso e non fermano la musica che stai ascoltando.
 window.solcoSuoni = (() => {
   let ctx = null, out = null, last = 0, rate = 0, on = true;
@@ -487,11 +487,11 @@ window.solcoSuoni = (() => {
   const filt = (c, type, f, q) => {const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x};
   // Legno morbido (come una marimba suonata con battenti di lana), intonato con il La a 432 Hz.
   // Ogni busta suona una nota della scala pentatonica di fa: sfogliando nasce una melodia, mai un colpo.
-  const hz = m => 432 * 2 ** ((m - 69) / 12), SCALA = [65, 67, 69, 72, 74, 77];
+  const hz = m => 432 * 2 ** ((m - 69) / 12), SCALA = [53, 55, 57, 60, 62, 65];
   let nota = 2;
   function wood(c, dest, f, t, g, tau) {
-    // fondamentale, più l'armonico 4:1 tipico della barra di legno, che si spegne subito
-    for (const [k, a, d] of [[1, 1, tau], [4, .16, tau * .22], [2.76, .05, tau * .3]]) {
+    // legno rotondo e scuro: la fondamentale, un filo di ottava e dell'armonico 4:1 che si spengono subito
+    for (const [k, a, d] of [[1, 1, tau], [2, .12, tau * .5], [4, .06, tau * .2]]) {
       const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f * k;
       const e = env(c, t, g * a, .005, d * 3);
       o.connect(e).connect(dest); o.start(t); o.stop(t + d * 6 + .1);
@@ -503,10 +503,10 @@ window.solcoSuoni = (() => {
     if (kind === 'flip') {
       // passo di una nota su o giù, qualche volta due: una linea che cammina
       nota = Math.max(0, Math.min(SCALA.length - 1, nota + (Math.random() < .5 ? -1 : 1) * (Math.random() < .2 ? 2 : 1)));
-      wood(c, dest, hz(SCALA[nota]), t, .3 * g0, .075 - fast * .035);
+      wood(c, dest, hz(SCALA[nota]), t, .34 * g0, .1 - fast * .04);
     } else if (kind === 'pull') {
-      wood(c, dest, hz(72), t, .26 * g0, .11);
-      wood(c, dest, hz(77), t + .085, .24 * g0, .16);
+      wood(c, dest, hz(60), t, .3 * g0, .14);
+      wood(c, dest, hz(65), t + .085, .28 * g0, .2);
     }
   }
   function ready() {
@@ -515,7 +515,7 @@ window.solcoSuoni = (() => {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
       try {if (navigator.audioSession) navigator.audioSession.type = 'ambient'} catch {}
       ctx = new AC(); out = ctx.createGain(); out.gain.value = .55;
-      const lp = filt(ctx, 'lowpass', 3000, .4); out.connect(lp).connect(ctx.destination);
+      const lp = filt(ctx, 'lowpass', 1500, .5); out.connect(lp).connect(ctx.destination);
     }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx.state !== 'closed';
