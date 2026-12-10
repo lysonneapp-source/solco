@@ -123,7 +123,7 @@ span.chip{min-height:32px;font-size:14px}
 .seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px}
 .list{display:grid;border-top:1px solid var(--line)}
-.lr{all:unset;cursor:pointer;width:100%;display:grid;grid-template-columns:56px minmax(0,1fr) 60px 110px 90px;gap:16px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+.lr{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:grid;grid-template-columns:56px minmax(0,1fr) 60px 110px 90px;gap:16px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line)}
 .lr:hover{background:var(--card)}
 .lr b,.cr b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lr .m,.cr .m{display:block;color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -134,7 +134,7 @@ span.chip{min-height:32px;font-size:14px}
 .prog{display:flex;gap:22px;flex-wrap:wrap}
 .prog div{text-align:right}.prog b{display:block;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}.prog span{color:var(--mut);font-size:14px;white-space:nowrap}
 .cg{padding-top:26px}
-.cr{all:unset;cursor:pointer;width:100%;display:grid;grid-template-columns:56px 48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 6px;border-top:1px solid var(--line)}
+.cr{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:grid;grid-template-columns:56px 48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 6px;border-top:1px solid var(--line)}
 .cr:hover{background:var(--card)}
 .yr{font:500 14px var(--mono);color:var(--mut)}
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
@@ -748,10 +748,11 @@ const jump = l => {const i = E.L.findIndex(x => (x.div || ini(x)) === l); if (i 
 function fitStage() {
   const sg = $('#stage'); if (!sg) return;
   const b = document.body, nav = $('nav.tabs'), foot = $('#v-cassa .cx-foot');
-  const on = APP && b.dataset.v === 'cassa' && innerWidth <= 760;
+  const phone = APP && innerWidth <= 760, on = phone && b.dataset.v === 'cassa';
   // iOS, nell'app dalla Home, accorcia lo schermo di 62 punti (la barra di stato) quando la pagina non è più
-  // lunga di così: la barra in basso salirebbe lasciando una fascia nera. La pagina resta alta quanto lo schermo vero.
-  b.style.minHeight = on ? Math.max(innerHeight, screen.height) + 'px' : '';
+  // lunga di così: la barra in basso salirebbe lasciando una fascia nera. In ogni pagina (anche una ricerca
+  // con pochi risultati) la pagina resta alta almeno quanto lo schermo vero.
+  b.style.minHeight = phone ? Math.max(innerHeight, screen.height) + 'px' : '';
   sg.style.top = sg.style.bottom = '';
   if (b.classList.contains('imm') && innerWidth <= 760 && foot) {
     // Tutto schermo sul telefono: la cassa finisce sopra titolo e lettere, senza finirci sotto. In iOS la zona
